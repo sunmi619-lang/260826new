@@ -3,511 +3,578 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>셰익스피어 퀘스트 (Shakespeare Quest)</title>
+  <title>유체역학 랩 (Fluid Quest)</title>
   
-  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <!-- Readable Korean UI fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   
-  <!-- Tailwind Configuration -->
+  <!-- Tailwind Custom Colors Configuration -->
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            parchment: {
-              light: '#FAF6ED',
-              DEFAULT: '#F5EFE0',
-              dark: '#E2D5B8',
-              gold: '#C5A880',
-            },
-            vintage: {
-              charcoal: '#2C1B18',
-              burgundy: '#6B1D2F',
-              burgundyHover: '#531320',
-              gold: '#D4AF37',
-              goldLight: '#F3EAD3',
-              slate: '#435058',
-              green: '#2D5A27',
-              greenHover: '#22441D',
+            cyber: {
+              bg: '#F4FAFF',          // Deepest dark navy
+              card: '#FFFFFF',        // Dark slate navy
+              border: '#CFE3F4',      // Semi-bright navy border
+              glow: '#137CBD',        // Electric Cyan
+              orange: '#F59E0B',      // Neon Orange
+              text: '#17324D',        // Soft gray text
+              grid: '#DDEBF6',        // Control panel grid color
             }
           },
           fontFamily: {
-            serif: ['Playfair Display', 'Noto Serif KR', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'Noto Sans KR', 'Pretendard', 'monospace'],
           }
         }
       }
     }
   </script>
   
-  <!-- Custom Styles for Antique Book Aesthetics -->
   <style>
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #EFEBE0;
-      color: #2C1B18;
-      background-image: radial-gradient(#ece7d9 1px, transparent 1px);
-      background-size: 24px 24px;
+      font-family: 'Noto Sans KR', 'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif;
+      background-color: #F4FAFF;
+      color: #17324D;
     }
     
-    .font-serif-title {
-      font-family: 'Playfair Display', 'Noto Serif KR', serif;
+    /* Cyber grid pattern overlay */
+    .bg-grid {
+      background-image: linear-gradient(to right, rgba(19, 124, 189, 0.08) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(19, 124, 189, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Glow classes */
+    .glow-cyan {
+      box-shadow: 0 0 15px rgba(19, 124, 189, 0.16);
+      text-shadow: 0 0 8px rgba(19, 124, 189, 0.22);
+    }
+    .glow-orange {
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.16);
+      text-shadow: 0 0 8px rgba(245, 158, 11, 0.22);
     }
     
-    /* Vintage Scrollbars */
-    ::-webkit-scrollbar {
-      width: 8px;
+    /* Customized ranges/sliders for control board look */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #CFE3F4;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
     }
-    ::-webkit-scrollbar-track {
-      background: #FAF6ED;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #137CBD;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(19,124,189,.14);
+      transition: background 0.15s ease;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #C5A880;
-      border-radius: 4px;
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #0E679F;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #2C1B18;
-    }
-    
-    /* Fade Animations */
+
+    /* CSS animations */
     .fade-in {
       animation: fadeIn 0.4s ease-out forwards;
     }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    
-    /* Card design with page shadow */
-    .antique-card {
-      background-color: #FAF6ED;
-      border: 1px solid #E2D5B8;
-      box-shadow: 
-        0 4px 6px -1px rgba(44, 27, 24, 0.05), 
-        0 2px 4px -1px rgba(44, 27, 24, 0.03),
-        0 20px 25px -5px rgba(44, 27, 24, 0.05),
-        inset 0 0 40px rgba(226, 213, 184, 0.15);
-      position: relative;
-    }
 
-    .antique-card::before {
-      content: '';
-      position: absolute;
-      top: 4px;
-      left: 4px;
-      right: 4px;
-      bottom: 4px;
-      border: 1px solid rgba(197, 168, 128, 0.35);
-      pointer-events: none;
-      border-radius: 0.375rem;
+    /* Bright, readable learning-lab theme */
+    html { color-scheme: light; }
+    body {
+      letter-spacing: -0.01em;
+      line-height: 1.65;
+      background: linear-gradient(180deg, #F8FCFF 0%, #EEF7FD 100%);
     }
-    
-    /* Shake effect for wrong answers */
-    .shake {
-      animation: shake 0.4s ease-in-out;
-    }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
-    }
-    
-    /* Modal Pop-in */
-    .pop-in {
-      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.92) translateY(15px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* Elegant gold ribbon */
-    .ribbon {
-      background: linear-gradient(135deg, #D4AF37 0%, #B8901C 100%);
-      color: #FAF6ED;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-    }
-    
-    /* Active button click state */
-    .btn-press {
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-    .btn-press:active {
-      transform: scale(0.97);
-    }
+    header { box-shadow: 0 6px 24px rgba(49, 103, 140, 0.08); }
+    .bg-cyber-card { box-shadow: 0 10px 30px rgba(49, 103, 140, 0.08); }
+    .text-stone-300 { color: #36546D !important; }
+    .text-stone-400 { color: #526E84 !important; }
+    .text-stone-500 { color: #6B8498 !important; }
+    .text-stone-600 { color: #71889A !important; }
+    h1, h2, h3 { letter-spacing: -0.035em; line-height: 1.35; }
+    button { font-family: 'Noto Sans KR', 'Pretendard', sans-serif; letter-spacing: -0.01em; }
+    button:focus-visible, input:focus-visible { outline: 3px solid rgba(19,124,189,.25); outline-offset: 3px; }
+    canvas { border-radius: 12px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
+<body class="min-h-screen bg-cyber-bg bg-grid flex flex-col justify-between overflow-x-hidden selection:bg-cyber-glow selection:text-cyber-bg">
 
-  <!-- Header -->
-  <header class="border-b border-parchment-dark py-4 bg-parchment-light shadow-sm sticky top-0 z-40">
-    <div class="max-w-4xl mx-auto px-4 flex justify-between items-center">
-      <a href="#" onclick="confirmGoHome(event)" class="font-serif-title text-xl md:text-2xl font-bold tracking-wide text-vintage-charcoal hover:text-vintage-burgundy transition duration-300 flex items-center gap-2">
-        <span class="text-2xl">📜</span> 
-        <span>셰익스피어 퀘스트</span>
-      </a>
-      <div id="user-badge" class="flex items-center gap-2 text-sm bg-parchment py-1 px-3 rounded-full border border-parchment-dark font-medium text-vintage-charcoal">
-        <span class="text-xs">🖋️</span> 
-        <span id="header-nickname">여행자</span>
+  <!-- Header Section -->
+  <header class="border-b border-cyber-border bg-cyber-card/90 backdrop-blur-md py-4 px-6 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl text-cyber-glow animate-pulse">🌀</span>
+        <h1 onclick="confirmGoLobby(event)" class="font-mono text-lg md:text-xl font-bold tracking-wider cursor-pointer hover:text-cyber-glow transition duration-300">
+          FLUID QUEST <span class="text-xs text-stone-500 font-sans font-normal">v1.2.0</span>
+        </h1>
+      </div>
+      <!-- Overall Badge -->
+      <div class="flex items-center gap-4 text-xs font-mono">
+        <span class="text-stone-400">STATUS: <span class="text-cyber-glow font-bold">ONLINE</span></span>
+        <div class="h-4 w-px bg-cyber-border"></div>
+        <span class="text-stone-400">TOTAL STARS: <span id="header-stars" class="text-cyber-orange font-bold">★ 0</span></span>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main class="flex-grow flex items-center justify-center p-4 md:p-8 w-full max-w-4xl mx-auto">
-    <div id="screen-container" class="w-full">
+  <!-- Main View Container -->
+  <main class="flex-grow max-w-5xl w-full mx-auto p-4 md:p-6 flex items-center justify-center">
+    <div id="view-container" class="w-full">
       
-      <!-- 1. HOME SCREEN -->
-      <div id="screen-home" class="fade-in max-w-xl mx-auto">
-        <div class="antique-card rounded-lg p-6 md:p-10 text-center relative overflow-hidden">
-          <!-- Decorative Top Corner Marks -->
-          <div class="absolute top-3 left-3 text-parchment-gold opacity-60 font-serif">❦</div>
-          <div class="absolute top-3 right-3 text-parchment-gold opacity-60 font-serif">❦</div>
-          <div class="absolute bottom-3 left-3 text-parchment-gold opacity-60 font-serif">❦</div>
-          <div class="absolute bottom-3 right-3 text-parchment-gold opacity-60 font-serif">❦</div>
+      <!-- ==================== VIEW 1: LOBBY ==================== -->
+      <div id="view-lobby" class="fade-in space-y-6">
+        <!-- Banner Card -->
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-6 md:p-10 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-cyber-glow/5 filter blur-2xl"></div>
+          <div class="absolute -left-10 -top-10 w-44 h-44 rounded-full bg-cyber-orange/5 filter blur-2xl"></div>
+          
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 bg-cyber-border text-cyber-glow text-xs font-mono rounded-full mb-4 border border-cyber-glow/20">
+              Interactive Fluid Physics Laboratory
+            </span>
+            <h2 class="text-2xl md:text-4xl font-mono font-bold tracking-tight mb-4">
+              유체역학 랩: 수식 너머의 물리를 마주하다
+            </h2>
+            <p class="text-sm md:text-base text-stone-400 leading-relaxed">
+              복잡하고 따분한 수식 계산기에서 잠시 벗어나 보세요. 유속, 지름, 점성을 조절하며 가상의 파이프라인과 장애물 주위의 입자 흐름을 직관적으로 시각화하고 미션을 완수하여 대학 유체역학 핵심 개념들을 완성합니다.
+            </p>
+          </div>
+        </div>
 
-          <!-- Emblem / Logo -->
-          <div class="w-20 h-20 mx-auto mb-6 bg-parchment rounded-full border-2 border-parchment-gold flex items-center justify-center shadow-inner">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-vintage-burgundy">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
-            </svg>
+        <!-- Stage Selection Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Stage 1 Card -->
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 hover:border-cyber-glow/50 transition duration-300 flex flex-col justify-between relative group">
+            <span class="absolute top-4 right-4 text-xs font-mono text-stone-500">STAGE 01</span>
+            <div>
+              <div class="text-3xl mb-3">🚰</div>
+              <h3 class="font-mono text-lg font-bold text-cyber-text group-hover:text-cyber-glow transition mb-2">
+                베르누이 & 연속 방정식
+              </h3>
+              <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                파이프의 중간 지름을 축소하여 속도를 가속시키고, 이로 인해 압력이 감소하는 베르누이 효과(Venturi)를 입자 유동으로 확인합니다.
+              </p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-cyber-border flex justify-between items-center">
+              <span id="lobby-stars-s1" class="text-xs text-cyber-orange font-mono">★ 미도전</span>
+              <button onclick="switchView('stage1')" class="px-4 py-2 bg-cyber-border hover:bg-cyber-glow text-cyber-text hover:text-cyber-bg font-mono text-xs font-bold rounded transition">
+                실습 개시 ➔
+              </button>
+            </div>
           </div>
 
-          <!-- Title -->
-          <h1 class="font-serif-title text-3xl md:text-4xl font-extrabold tracking-tight text-vintage-charcoal mb-3">
-            Shakespeare Quest
-          </h1>
-          <p class="text-sm font-serif italic text-stone-500 mb-8 border-b border-parchment-dark pb-4 max-w-xs mx-auto">
-            "인간의 마음을 해부한 극작가, 그의 세계를 거닐다"
-          </p>
-
-          <!-- App Intro -->
-          <p class="text-sm md:text-base text-stone-700 leading-relaxed mb-8 max-w-md mx-auto">
-            대학생을 위한 셰익스피어 입문 웹 게임입니다. 명작들의 시대를 초월한 명대사를 매칭하고, 《햄릿》의 운명적 갈림길에서 선택을 내려보며 문학적 맥락을 자연스럽게 학습해 보세요.
-          </p>
-
-          <!-- Nickname Form -->
-          <div class="mb-8 max-w-xs mx-auto text-left">
-            <label for="nickname-input" class="block text-xs font-semibold uppercase tracking-wider text-vintage-charcoal mb-2 text-center">
-              ✒️ 극작가 닉네임 등록
-            </label>
-            <input type="text" id="nickname-input" maxlength="12" placeholder="익명의 학도" 
-              class="w-full px-4 py-2 text-center bg-white border border-parchment-dark rounded shadow-inner text-vintage-charcoal focus:outline-none focus:ring-1 focus:ring-vintage-gold focus:border-vintage-gold font-serif">
+          <!-- Stage 2 Card -->
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 hover:border-cyber-glow/50 transition duration-300 flex flex-col justify-between relative group">
+            <span class="absolute top-4 right-4 text-xs font-mono text-stone-500">STAGE 02</span>
+            <div>
+              <div class="text-3xl mb-3">🌊</div>
+              <h3 class="font-mono text-lg font-bold text-cyber-text group-hover:text-cyber-glow transition mb-2">
+                점성과 레이놀즈 수
+              </h3>
+              <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                유속과 점성을 튜닝하여 레이놀즈 수를 변화시킵니다. 원형 기둥 장애물 배후에서 흐름이 층류에서 카르만 와류, 그리고 난류로 급변하는 패턴을 목격합니다.
+              </p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-cyber-border flex justify-between items-center">
+              <span id="lobby-stars-s2" class="text-xs text-cyber-orange font-mono">★ 미도전</span>
+              <button onclick="switchView('stage2')" class="px-4 py-2 bg-cyber-border hover:bg-cyber-glow text-cyber-text hover:text-cyber-bg font-mono text-xs font-bold rounded transition">
+                실습 개시 ➔
+              </button>
+            </div>
           </div>
 
-          <!-- Game Modes Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-md mx-auto">
-            <!-- Mode 1 Button -->
-            <button onclick="startQuizMode()" class="btn-press text-left antique-card hover:bg-white hover:border-vintage-burgundy p-5 rounded-lg border transition duration-300 group flex flex-col justify-between">
-              <div>
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="text-lg">🎯</span>
-                  <span class="font-serif-title font-bold text-vintage-burgundy group-hover:underline">명대사 매칭 퀴즈</span>
-                </div>
-                <p class="text-xs text-stone-600 leading-relaxed">
-                  5가지 주요 작품 속 명대사와 인물을 맞추고, 숨겨진 인문학적 배경을 탐색합니다.
-                </p>
-              </div>
-              <div class="mt-4 text-xs font-semibold text-vintage-burgundy flex items-center gap-1 self-end">
-                도전하기 <span>→</span>
-              </div>
-            </button>
+          <!-- Stage 3 Card -->
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 hover:border-cyber-glow/50 transition duration-300 flex flex-col justify-between relative group">
+            <span class="absolute top-4 right-4 text-xs font-mono text-stone-500">STAGE 03</span>
+            <div>
+              <div class="text-3xl mb-3">🧠</div>
+              <h3 class="font-mono text-lg font-bold text-cyber-text group-hover:text-cyber-glow transition mb-2">
+                3분 스피드 학력 퀴즈
+              </h3>
+              <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                점성계수 차원, 연속체 가정, 비압축성 유체 성질 등 전공 시험에 단골 출제되는 개념적인 유체 질문 5개에 도전하여 학식을 검증합니다.
+              </p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-cyber-border flex justify-between items-center">
+              <span id="lobby-stars-s3" class="text-xs text-cyber-orange font-mono">★ 미도전</span>
+              <button onclick="switchView('quiz')" class="px-4 py-2 bg-cyber-border hover:bg-cyber-glow text-cyber-text hover:text-cyber-bg font-mono text-xs font-bold rounded transition">
+                평가 시작 ➔
+              </button>
+            </div>
+          </div>
 
-            <!-- Mode 2 Button -->
-            <button onclick="startStoryMode()" class="btn-press text-left antique-card hover:bg-white hover:border-vintage-green p-5 rounded-lg border transition duration-300 group flex flex-col justify-between">
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 2: STAGE 1 (BERNOULLI) ==================== -->
+      <div id="view-stage1" class="fade-in hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Control and Mission panel -->
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 flex flex-col justify-between lg:col-span-1">
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-mono text-cyber-glow">CONTROL PANEL</span>
+              <h3 class="text-xl font-mono font-bold text-cyber-text">베르누이 관 실습</h3>
+            </div>
+            
+            <!-- Mission box -->
+            <div class="bg-cyber-bg border border-cyber-border p-4 rounded-lg">
+              <span class="text-[10px] font-mono text-cyber-orange block mb-1">CURRENT MISSION</span>
+              <p class="text-xs text-stone-300 font-semibold mb-2">
+                수로의 스로트(목 부분) 가압 수치를 <span class="text-cyber-orange font-mono">20.0 kPa (오차범위 ±1.5)</span>로 조율하고 2초간 안정시키십시오.
+              </p>
+              <div class="flex justify-between text-[10px] text-stone-500 font-mono mt-3">
+                <span>지름 축소 필요</span>
+                <span>시간 충족도: <span id="s1-timer-text" class="text-cyber-glow font-bold">0%</span></span>
+              </div>
+              <div class="w-full bg-cyber-border h-1.5 rounded-full overflow-hidden mt-1">
+                <div id="s1-progress-bar" class="bg-cyber-glow h-full w-0 transition-all duration-100"></div>
+              </div>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div class="space-y-4">
               <div>
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="text-lg">🎭</span>
-                  <span class="font-serif-title font-bold text-vintage-green group-hover:underline">희곡 스토리 탐험</span>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>목 부분 반경 (R₂)</span>
+                  <span class="text-cyber-glow font-bold"><span id="s1-d2-val">60</span> px</span>
                 </div>
-                <p class="text-xs text-stone-600 leading-relaxed">
-                  비극 《햄릿》의 결정적 분기점에서 나만의 선택을 내리고 원작 플롯과 의도를 비교해 봅니다.
-                </p>
+                <input type="range" id="s1-d2-slider" min="20" max="60" value="60" class="w-full">
               </div>
-              <div class="mt-4 text-xs font-semibold text-vintage-green flex items-center gap-1 self-end">
-                탐험하기 <span>→</span>
+              
+              <div>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>유입 속도 (v₁)</span>
+                  <span class="text-stone-300">2.0 m/s (고정)</span>
+                </div>
+                <input type="range" min="2.0" max="2.0" value="2.0" class="w-full opacity-40 cursor-not-allowed" disabled>
               </div>
+            </div>
+
+            <!-- Theory card -->
+            <div class="border-t border-cyber-border/40 pt-4">
+              <span class="text-[10px] font-mono text-cyber-glow block mb-2">THEORY FORMULA</span>
+              <div class="bg-cyber-bg p-3 rounded font-mono text-[10px] text-stone-400 leading-relaxed border border-cyber-border">
+                <span class="text-cyber-glow font-bold">1. 연속 방정식:</span><br>
+                &nbsp;&nbsp;A₁v₁ = A₂v₂ = const<br>
+                <span class="text-cyber-orange font-bold">2. 베르누이 방정식:</span><br>
+                &nbsp;&nbsp;P₁ + ½ρv₁² = P₂ + ½ρv₂² = const<br>
+                <span class="text-stone-300 font-semibold">* 유동 면적이 축소(A₂↓)되면 속도가 증가(v₂↑)하고 정압이 저하(P₂↓)합니다.</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="confirmGoLobby(event)" class="mt-6 w-full py-2.5 bg-cyber-bg border border-cyber-border hover:border-cyber-glow text-stone-400 hover:text-cyber-glow font-mono text-xs rounded transition">
+            ◀ 메인 로비로 복귀
+          </button>
+        </div>
+
+        <!-- Right: Simulator Display -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-4 flex flex-col justify-between flex-grow">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs font-mono text-stone-500">REALTIME FLOW ENGINE VISUALIZER</span>
+              <span class="text-xs bg-[#F59E0B]/10 text-cyber-orange border border-cyber-orange/20 px-2 py-0.5 rounded font-mono">ρ = 1000 kg/m³</span>
+            </div>
+            
+            <!-- Canvas container -->
+            <div class="relative w-full bg-cyber-bg rounded-lg border border-cyber-border overflow-hidden flex items-center justify-center" style="min-height: 350px;">
+              <canvas id="canvas-stage1" width="640" height="320" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Digital Readouts -->
+            <div class="grid grid-cols-3 gap-3 mt-4">
+              <!-- Point 1 (Inlet) -->
+              <div class="bg-cyber-bg border border-cyber-border p-3 rounded-lg text-center">
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">유입 구간 (Inlet)</span>
+                <div class="font-mono text-sm font-semibold text-cyber-glow"><span id="s1-v1-read">2.0</span> m/s</div>
+                <div class="font-mono text-xs text-cyber-orange font-bold"><span id="s1-p1-read">50.0</span> kPa</div>
+              </div>
+              
+              <!-- Point 2 (Throat) -->
+              <div class="bg-cyber-bg border border-cyber-glow/30 p-3 rounded-lg text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-0.5 bg-cyber-glow"></div>
+                <span class="text-[9px] font-mono text-cyber-glow uppercase block mb-1">경계 구간 (Throat)</span>
+                <div class="font-mono text-sm font-semibold text-cyber-glow"><span id="s1-v2-read">2.0</span> m/s</div>
+                <div class="font-mono text-xs text-cyber-orange font-bold"><span id="s1-p2-read">50.0</span> kPa</div>
+              </div>
+              
+              <!-- Point 3 (Outlet) -->
+              <div class="bg-cyber-bg border border-cyber-border p-3 rounded-lg text-center">
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">유출 구간 (Outlet)</span>
+                <div class="font-mono text-sm font-semibold text-cyber-glow"><span id="s1-v3-read">2.0</span> m/s</div>
+                <div class="font-mono text-xs text-cyber-orange font-bold"><span id="s1-p3-read">50.0</span> kPa</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Modal (Stage 1) -->
+        <div id="modal-success-s1" class="fixed inset-0 bg-cyber-bg/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div class="bg-cyber-card border-2 border-cyber-glow rounded-xl p-6 md:p-8 max-w-lg w-full pop-in relative shadow-2xl">
+            <span class="absolute top-3 right-3 text-sm text-cyber-glow font-mono">SUCCESS</span>
+            <div class="text-center mb-6">
+              <span class="inline-block w-12 h-12 rounded-full bg-cyber-glow/10 border border-cyber-glow text-cyber-glow text-3xl leading-10 mx-auto mb-2 text-center">✓</span>
+              <h3 class="font-mono text-xl md:text-2xl font-bold text-cyber-glow">미션 컴플리트!</h3>
+              <p class="text-xs text-stone-400 font-mono mt-1">획득 점수: 별 ★★★</p>
+            </div>
+            
+            <div class="border-t border-b border-cyber-border py-4 my-4 max-h-[50vh] overflow-y-auto pr-1">
+              <p class="text-xs font-mono text-cyber-orange mb-1">공학적 맥락 해설</p>
+              <h4 class="text-sm font-bold text-cyber-text mb-2">벤투리 효과(Venturi Effect)와 항공 역학</h4>
+              <p class="text-xs text-stone-300 leading-relaxed whitespace-pre-line">
+                단면이 축소됨에 따라 유체의 유속이 급증하게 되며, 이에 비례해 유체가 가진 정압(Static Pressure) 에너지가 운동 에너지로 변환되어 강하합니다.
+                
+                이 원리는 배관의 유량을 측정하는 **벤투리 미터(Venturi Meter)**에 적용됩니다. 또한 비행기 날개(Airfoil)의 위쪽 곡면 흐름이 빨라져 저압이 발생하고 아래쪽의 고압으로 인해 부유하는 **비행기 양력(Lift)**을 만들어내는 근간 원리와 동일합니다.
+              </p>
+            </div>
+            
+            <button onclick="finishStage('stage1', 3)" class="w-full py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+              로비로 돌아가기
             </button>
           </div>
         </div>
+        
       </div>
-      
-      <!-- 2. QUIZ SCREEN -->
-      <div id="screen-quiz" class="fade-in max-w-2xl mx-auto hidden">
-        <div class="antique-card rounded-lg p-5 md:p-8">
+
+      <!-- ==================== VIEW 3: STAGE 2 (REYNOLDS) ==================== -->
+      <div id="view-stage2" class="fade-in hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: controls and mission panel -->
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 flex flex-col justify-between lg:col-span-1">
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-mono text-cyber-glow">CONTROL PANEL</span>
+              <h3 class="text-xl font-mono font-bold text-cyber-text">레이놀즈와 유동 실습</h3>
+            </div>
+            
+            <!-- Mission box -->
+            <div class="bg-cyber-bg border border-cyber-border p-4 rounded-lg">
+              <span class="text-[10px] font-mono text-cyber-orange block mb-1">CURRENT MISSION</span>
+              <p class="text-xs text-stone-300 font-semibold mb-2">
+                유속과 점성을 적절히 배합하여 장애물 뒷부분에 교번하는 물결 형태의 <span class="text-cyber-glow font-bold font-mono">카르만 와류 (Re 1000 ~ 3000 미만)</span>를 발생시키고 2초간 동결 유지하십시오.
+              </p>
+              <div class="flex justify-between text-[10px] text-stone-500 font-mono mt-3">
+                <span>와류 유지 필요</span>
+                <span>시간 충족도: <span id="s2-timer-text" class="text-cyber-glow font-bold">0%</span></span>
+              </div>
+              <div class="w-full bg-cyber-border h-1.5 rounded-full overflow-hidden mt-1">
+                <div id="s2-progress-bar" class="bg-cyber-glow h-full w-0 transition-all duration-100"></div>
+              </div>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>유입 유속 (v)</span>
+                  <span class="text-cyber-glow font-bold"><span id="s2-v-val">1.0</span> m/s</span>
+                </div>
+                <input type="range" id="s2-v-slider" min="0.1" max="2.0" step="0.05" value="1.0" class="w-full">
+              </div>
+              
+              <div>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>유체 점성계수 (μ)</span>
+                  <span class="text-cyber-glow font-bold"><span id="s2-mu-val">0.030</span> Pa·s</span>
+                </div>
+                <input type="range" id="s2-mu-slider" min="0.001" max="0.050" step="0.001" value="0.030" class="w-full">
+              </div>
+            </div>
+
+            <!-- Theory card -->
+            <div class="border-t border-cyber-border/40 pt-4">
+              <span class="text-[10px] font-mono text-cyber-glow block mb-2">THEORY FORMULA</span>
+              <div class="bg-cyber-bg p-3 rounded font-mono text-[10px] text-stone-400 leading-relaxed border border-cyber-border">
+                <span class="text-cyber-glow font-bold">레이놀즈 수 (Reynolds Number):</span><br>
+                &nbsp;&nbsp;Re = (ρ v D) / μ<br>
+                <span class="text-stone-300 font-semibold">* Re &lt; 1000 : 층류 (Laminar Flow)<br>
+                * 1000 ≤ Re &lt; 3000 : 와류 가동<br>
+                * Re ≥ 3000 : 난류 (Turbulent Flow)</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="confirmGoLobby(event)" class="mt-6 w-full py-2.5 bg-cyber-bg border border-cyber-border hover:border-cyber-glow text-stone-400 hover:text-cyber-glow font-mono text-xs rounded transition">
+            ◀ 메인 로비로 복귀
+          </button>
+        </div>
+
+        <!-- Right: Simulator Display -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-4 flex flex-col justify-between flex-grow">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs font-mono text-stone-500">FLOW REGIME SIMULATOR (CYLINDER D = 0.06m)</span>
+              <span class="text-xs bg-[#F59E0B]/10 text-cyber-orange border border-cyber-orange/20 px-2 py-0.5 rounded font-mono font-bold">
+                유동 상태: <span id="flow-state-indicator" class="text-cyber-glow">층류 유동</span>
+              </span>
+            </div>
+            
+            <!-- Canvas container -->
+            <div class="relative w-full bg-cyber-bg rounded-lg border border-cyber-border overflow-hidden flex items-center justify-center" style="min-height: 350px;">
+              <canvas id="canvas-stage2" width="640" height="320" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Digital Readouts -->
+            <div class="grid grid-cols-2 gap-4 mt-4">
+              <!-- Re value box -->
+              <div class="bg-cyber-bg border border-cyber-glow/30 p-3 rounded-lg text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-0.5 bg-cyber-glow"></div>
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">실시간 레이놀즈 수 (Re)</span>
+                <div class="font-mono text-lg font-bold text-cyber-glow" id="s2-re-read">2000</div>
+              </div>
+              
+              <!-- Viscous vs Inertial -->
+              <div class="bg-cyber-bg border border-cyber-border p-3 rounded-lg text-center">
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">주요 유체 지배력</span>
+                <div class="font-mono text-sm font-semibold text-cyber-text" id="s2-dominance-read">점성력 우세 (층류)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Modal (Stage 2) -->
+        <div id="modal-success-s2" class="fixed inset-0 bg-cyber-bg/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div class="bg-cyber-card border-2 border-cyber-glow rounded-xl p-6 md:p-8 max-w-lg w-full pop-in relative shadow-2xl">
+            <span class="absolute top-3 right-3 text-sm text-cyber-glow font-mono">SUCCESS</span>
+            <div class="text-center mb-6">
+              <span class="inline-block w-12 h-12 rounded-full bg-cyber-glow/10 border border-cyber-glow text-cyber-glow text-3xl leading-10 mx-auto mb-2 text-center">✓</span>
+              <h3 class="font-mono text-xl md:text-2xl font-bold text-cyber-glow">미션 컴플리트!</h3>
+              <p class="text-xs text-stone-400 font-mono mt-1">획득 점수: 별 ★★★</p>
+            </div>
+            
+            <div class="border-t border-b border-cyber-border py-4 my-4 max-h-[50vh] overflow-y-auto pr-1">
+              <p class="text-xs font-mono text-cyber-orange mb-1">공학적 맥락 해설</p>
+              <h4 class="text-sm font-bold text-cyber-text mb-2">카르만 와열(Karman Vortex Street)과 공진 현상</h4>
+              <p class="text-xs text-stone-300 leading-relaxed whitespace-pre-line">
+                점성 지배적인 안정된 층류에서 난류로 전이하는 중간 레이놀즈 수 영역에서 발생하며, 실린더 양단에서 교대로 소용돌이가 방출되는 독특한 패턴을 보여줍니다.
+                
+                이 교번 유동은 주변 구조물에 대칭적이지 않은 맥동 횡력을 가하게 되며, 구조물의 고유 진동수와 일치할 경우 파괴적인 **공진(Resonance)**을 발생시킵니다. 1940년 **타코마 네로우 해협 현수교 붕괴 사건**이나 송전선이 바람에 흔들리며 윙윙거리는 소리 등이 이 카르만 와열의 대표적인 물리 현상입니다.
+              </p>
+            </div>
+            
+            <button onclick="finishStage('stage2', 3)" class="w-full py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+              로비로 돌아가기
+            </button>
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- ==================== VIEW 4: STAGE 3 (QUIZ) ==================== -->
+      <div id="view-quiz" class="fade-in hidden max-w-xl mx-auto">
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 md:p-8">
           <!-- Quiz Top Meta -->
-          <div class="flex justify-between items-center border-b border-parchment-dark pb-3 mb-6 text-xs md:text-sm">
-            <span class="font-serif text-stone-500 font-medium">
-              📖 퀴즈 모드: <span id="quiz-progress-text" class="text-vintage-charcoal font-bold">1 / 5</span>
+          <div class="flex justify-between items-center border-b border-cyber-border pb-3 mb-6 text-xs md:text-sm">
+            <span class="font-mono text-stone-400">
+              🧠 유체 개념 평가: <span id="quiz-progress-text" class="text-cyber-glow font-bold">1 / 5</span>
             </span>
-            <span class="font-semibold text-vintage-burgundy">
-              점수: <span id="quiz-score-text">0</span> 점
+            <span class="font-mono text-cyber-orange font-semibold">
+              평가 점수: <span id="quiz-score-text">0</span> 점
             </span>
           </div>
 
           <!-- Progress Bar -->
-          <div class="w-full bg-parchment-dark h-1.5 rounded-full overflow-hidden mb-6">
-            <div id="quiz-progress-bar" class="bg-vintage-burgundy h-full transition-all duration-300" style="width: 20%;"></div>
+          <div class="w-full bg-cyber-border h-1 rounded-full overflow-hidden mb-6">
+            <div id="quiz-progress-bar" class="bg-cyber-glow h-full w-0 transition-all duration-300"></div>
           </div>
 
-          <!-- Question Prompt & Quote -->
-          <div class="text-center mb-8">
-            <span class="inline-block px-3 py-1 bg-vintage-goldLight text-vintage-burgundy text-xs font-bold rounded-full font-serif border border-[#E9DFB8] mb-4">
-              어느 작품, 누구의 대사일까요?
+          <!-- Question Display -->
+          <div class="text-center mb-6">
+            <span class="inline-block px-3 py-1 bg-cyber-border text-cyber-glow text-[10px] font-mono rounded-full mb-3 uppercase tracking-wider">
+              FLUID CONCEPT EVALUATION
             </span>
-            
-            <!-- Styled Quote Display -->
-            <div class="bg-[#FAF8F2] border border-parchment-dark px-6 py-8 rounded-lg shadow-inner max-w-xl mx-auto relative">
-              <span class="absolute top-2 left-4 text-4xl text-parchment-gold opacity-40 font-serif">“</span>
-              <p id="quiz-quote-ko" class="font-serif-title text-lg md:text-xl font-bold text-vintage-charcoal leading-relaxed mb-3">
-                대사 한글 번역이 들어갑니다.
-              </p>
-              <p id="quiz-quote-en" class="text-xs md:text-sm font-serif italic text-stone-500">
-                Original English text will be rendered here.
-              </p>
-              <span class="absolute bottom-2 right-4 text-4xl text-parchment-gold opacity-40 font-serif">”</span>
-            </div>
+            <h3 id="quiz-question" class="text-base md:text-lg font-mono font-bold text-cyber-text leading-relaxed">
+              여기에 유체역학 개념 질문 텍스트가 표시됩니다.
+            </h3>
           </div>
 
           <!-- Multiple Choices Grid -->
-          <div id="quiz-choices" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-            <!-- Choice buttons will be injected here -->
+          <div id="quiz-choices" class="space-y-3 mb-6">
+            <!-- Dynamic choice buttons -->
           </div>
 
-          <!-- Hint Bubble (Hidden by default, shown on error) -->
-          <div id="quiz-hint-box" class="hidden border border-amber-200 bg-amber-50 rounded-lg p-3 text-xs md:text-sm text-amber-800 mb-6 flex items-start gap-2 shadow-sm animate-pulse">
-            <span class="text-base">💡</span>
+          <!-- Explanation Bubble (hidden by default) -->
+          <div id="quiz-explanation-box" class="hidden border border-cyber-border bg-cyber-bg rounded-lg p-4 text-xs md:text-sm text-stone-300 mb-6 flex items-start gap-2 shadow-inner">
+            <span class="text-lg">💡</span>
             <div>
-              <span class="font-bold">힌트: </span>
-              <span id="quiz-hint-text">오답 시 보여줄 재치 있는 문학적 힌트가 나타납니다.</span>
+              <span class="font-bold text-cyber-glow block mb-1">물리적 해설</span>
+              <span id="quiz-explanation-text">틀린 문제나 맞힌 문제에 대한 상세 전공 지식 설명이 들어갑니다.</span>
             </div>
           </div>
-        </div>
 
-        <!-- Explanation Modal (Absolute overlay over the screen content) -->
-        <div id="quiz-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-          <div class="antique-card rounded-lg max-w-lg w-full p-6 md:p-8 pop-in relative shadow-2xl">
-            <!-- Decorative corner elements -->
-            <div class="absolute top-2 left-2 text-parchment-gold text-xs opacity-50 font-serif">❖</div>
-            <div class="absolute top-2 right-2 text-parchment-gold text-xs opacity-50 font-serif">❖</div>
-            
-            <div class="text-center mb-5">
-              <span class="inline-block w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl mx-auto mb-2">✓</span>
-              <h3 class="font-serif-title text-xl md:text-2xl font-bold text-vintage-green">정답입니다!</h3>
-            </div>
-            
-            <div class="border-t border-b border-parchment-dark py-4 my-4 max-h-[60vh] overflow-y-auto pr-1">
-              <p class="text-xs font-semibold uppercase tracking-wider text-vintage-gold mb-1">작품 및 화자</p>
-              <p id="modal-answer-title" class="font-serif-title text-lg font-bold text-vintage-charcoal mb-4">
-                햄릿 - 햄릿 왕세자
-              </p>
-              
-              <p class="text-xs font-semibold uppercase tracking-wider text-vintage-gold mb-1">문학적 의의와 해설</p>
-              <p id="modal-explanation" class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">
-                여기에 대사의 심도 깊은 현대어 해석과 역사적 맥락, 대학생들에게 유용한 문학적 가치를 한글로 성의 있게 제공합니다.
-              </p>
-            </div>
-            
-            <button onclick="nextQuizQuestion()" class="btn-press w-full py-3 bg-vintage-burgundy hover:bg-vintage-burgundyHover text-parchment-light font-serif font-bold rounded shadow transition duration-300">
-              다음 문항으로 ➔
-            </button>
-          </div>
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden w-full py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+            다음 문항으로 ➔
+          </button>
         </div>
       </div>
-      
-      <!-- 3. STORY SCREEN (INTERACTIVE FICTION) -->
-      <div id="screen-story" class="fade-in max-w-2xl mx-auto hidden">
-        <div class="antique-card rounded-lg p-5 md:p-8">
-          <!-- Story Top Meta -->
-          <div class="flex justify-between items-center border-b border-parchment-dark pb-3 mb-6 text-xs md:text-sm">
-            <span class="font-serif text-stone-500 font-medium">
-              🎭 스토리 탐험: <span class="font-bold text-vintage-charcoal">《햄릿》 의사결정</span>
-            </span>
-            <span class="font-semibold text-vintage-green">
-              원작 싱크로율: <span id="story-sync-text">100</span>%
-            </span>
-          </div>
 
-          <!-- Step Progress Indicator -->
-          <div class="flex justify-between items-center text-xs text-stone-500 mb-4 px-1">
-            <span>시작</span>
-            <div class="flex-grow mx-4 h-1 bg-parchment-dark relative">
-              <div id="story-progress-line" class="absolute left-0 top-0 h-full bg-vintage-green transition-all duration-300" style="width: 0%;"></div>
-              <!-- Dots -->
-              <div class="absolute -top-1 left-0 w-3 h-3 rounded-full bg-vintage-green"></div>
-              <div id="story-dot-1" class="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-parchment-dark border border-parchment-gold transition-colors duration-300"></div>
-              <div id="story-dot-2" class="absolute -top-1 right-0 w-3 h-3 rounded-full bg-parchment-dark border border-parchment-gold transition-colors duration-300"></div>
-            </div>
-            <span>비극의 끝</span>
-          </div>
+      <!-- ==================== VIEW 5: RESULT ==================== -->
+      <div id="view-result" class="fade-in hidden max-w-xl mx-auto">
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-6 md:p-10 text-center relative overflow-hidden">
+          <div class="absolute -right-20 -top-20 w-44 h-44 rounded-full bg-cyber-orange/10 filter blur-2xl"></div>
+          
+          <span class="inline-block px-4 py-1.5 bg-cyber-orange/10 text-cyber-orange border border-cyber-orange/30 rounded text-xs font-mono font-bold tracking-widest mb-6">
+            RESEARCH REPORT
+          </span>
 
-          <!-- Scenario Box -->
-          <div class="bg-white border border-parchment-dark rounded-lg p-5 md:p-6 mb-6 shadow-inner">
-            <span class="text-xs uppercase font-bold tracking-widest text-vintage-gold block mb-1">SCENARIO</span>
-            <h3 id="story-scene-title" class="font-serif-title text-lg font-bold text-vintage-charcoal mb-3">
-              장면 1: 유령의 속삭임
-            </h3>
-            <p id="story-scene-desc" class="text-sm md:text-base text-stone-700 leading-relaxed whitespace-pre-line">
-              차가운 겨울 밤 엘시노어 성벽 위, 선왕의 유령이 당신 앞에 모습을 드러냈습니다. 유령은 당신의 삼촌이자 현 국왕인 클라우디우스가 자신을 독살했음을 폭로하며, 처절한 피의 복수를 요구합니다. 복수의 무게를 짊어진 햄릿, 어떻게 행동하시겠습니까?
-            </p>
-          </div>
-
-          <!-- Story Choices -->
-          <div class="space-y-3 mb-6">
-            <!-- Choice A -->
-            <button onclick="selectStoryChoice('A')" id="btn-choice-a" class="btn-press w-full text-left p-4 rounded-lg bg-parchment hover:bg-white border border-parchment-dark hover:border-vintage-green transition duration-300 flex items-start gap-3">
-              <span class="font-serif-title font-bold text-lg text-vintage-green mt-0.5">A</span>
-              <div>
-                <span class="block text-xs uppercase font-bold text-vintage-gold tracking-wide mb-1">원작의 고뇌 선택</span>
-                <span id="choice-a-text" class="text-sm font-medium text-vintage-charcoal">
-                  광기를 가장하여 삼촌의 의중을 면밀히 살핀 후 신중하게 복수를 계획하겠다.
-                </span>
-              </div>
-            </button>
-            
-            <!-- Choice B -->
-            <button onclick="selectStoryChoice('B')" id="btn-choice-b" class="btn-press w-full text-left p-4 rounded-lg bg-parchment hover:bg-white border border-parchment-dark hover:border-vintage-gold transition duration-300 flex items-start gap-3">
-              <span class="font-serif-title font-bold text-lg text-vintage-gold mt-0.5">B</span>
-              <div>
-                <span class="block text-xs uppercase font-bold text-amber-700 tracking-wide mb-1">행동파 햄릿의 대안</span>
-                <span id="choice-b-text" class="text-sm font-medium text-vintage-charcoal">
-                  지체 없이 칼을 뽑아 삼촌의 침소로 진격해 역모와 반역의 죗값을 단칼에 묻겠다.
-                </span>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Story Feedback Overlay -->
-        <div id="story-feedback-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-          <div class="antique-card rounded-lg max-w-lg w-full p-6 md:p-8 pop-in relative shadow-2xl">
-            <!-- Decorative ribbon -->
-            <div class="absolute -top-3 left-6 px-4 py-1.5 ribbon rounded text-xs font-bold font-serif uppercase tracking-widest" id="feedback-badge">
-              원작 일치
-            </div>
-            
-            <div class="text-center mb-4 mt-2">
-              <h3 id="feedback-title" class="font-serif-title text-xl font-bold text-vintage-charcoal">
-                선택의 결과
-              </h3>
-            </div>
-            
-            <div class="border-t border-b border-parchment-dark py-4 my-4 max-h-[50vh] overflow-y-auto pr-1">
-              <div class="mb-4 bg-white p-3 rounded border border-parchment-dark text-xs italic text-stone-600">
-                <span class="font-bold block not-italic text-vintage-charcoal mb-1">전개 양상:</span>
-                <span id="feedback-outcome">...</span>
-              </div>
-              
-              <p class="text-xs font-semibold uppercase tracking-wider text-vintage-gold mb-1">셰익스피어의 문학적 설계</p>
-              <p id="feedback-analysis" class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">
-                이 분기를 선택했을 때 나타나는 원작 대조 해설과 문학사적 가치를 담아냅니다.
-              </p>
-            </div>
-            
-            <button onclick="nextStoryScene()" class="btn-press w-full py-3 bg-vintage-green hover:bg-vintage-greenHover text-parchment-light font-serif font-bold rounded shadow transition duration-300">
-              다음 장면으로 ➔
-            </button>
-          </div>
-        </div>
-      </div>
-      
-      <!-- 4. RESULT SCREEN -->
-      <div id="screen-result" class="fade-in max-w-xl mx-auto hidden">
-        <div class="antique-card rounded-lg p-6 md:p-10 text-center relative">
-          <!-- Top Badge Ribbon -->
-          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-6 py-2 ribbon rounded-full text-sm font-serif font-bold tracking-widest">
-            QUEST COMPLETED
-          </div>
-
-          <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-vintage-charcoal mb-1 mt-4">
-            탐험 보고서
+          <h2 class="text-2xl md:text-3xl font-mono font-bold text-cyber-text mb-2">
+            유동 제어 실습 수료증
           </h2>
-          <p class="text-xs text-stone-500 font-serif mb-6">
-            위대한 문학적 발자취를 남긴 <span id="result-username" class="font-bold text-vintage-charcoal">학도</span> 님께
+          <p class="text-xs text-stone-500 font-mono mb-8">
+            FLUID MECHANICS ACADEMIC RECORD
           </p>
 
-          <!-- Scores & Title Grid -->
-          <div class="bg-white border border-parchment-dark rounded-lg p-5 mb-8 max-w-md mx-auto shadow-inner text-left">
-            <div class="border-b border-parchment-dark pb-3 mb-3 flex justify-between items-center text-sm">
-              <span class="font-medium text-stone-600">명대사 퀴즈 성적</span>
-              <span class="font-serif-title font-bold text-vintage-burgundy"><span id="result-quiz-score">0</span> / 5 문항</span>
+          <!-- Report list -->
+          <div class="bg-cyber-bg border border-cyber-border rounded-lg p-5 mb-8 text-left space-y-4 max-w-md mx-auto">
+            <div class="flex justify-between items-center border-b border-cyber-border pb-2 text-sm font-mono">
+              <span class="text-stone-400">스테이지 1 등급</span>
+              <span class="text-cyber-glow font-bold" id="res-s1-stars">★★★</span>
             </div>
             
-            <div class="border-b border-parchment-dark pb-3 mb-3 flex justify-between items-center text-sm">
-              <span class="font-medium text-stone-600">스토리 원작 유사성</span>
-              <span class="font-serif-title font-bold text-vintage-green"><span id="result-story-sync">100</span>%</span>
+            <div class="flex justify-between items-center border-b border-cyber-border pb-2 text-sm font-mono">
+              <span class="text-stone-400">스테이지 2 등급</span>
+              <span class="text-cyber-glow font-bold" id="res-s2-stars">★★★</span>
             </div>
 
-            <!-- Award Title -->
-            <div class="mt-4 pt-1 text-center">
-              <span class="text-xs uppercase font-bold tracking-widest text-vintage-gold block mb-1">부여된 문학적 칭호</span>
-              <h3 id="result-title" class="font-serif-title text-2xl font-black text-vintage-burgundy tracking-tight mb-2">
-                셰익스피어의 수제자
+            <div class="flex justify-between items-center border-b border-cyber-border pb-2 text-sm font-mono">
+              <span class="text-stone-400">학력 평가 스코어</span>
+              <span class="text-cyber-orange font-bold"><span id="res-quiz-score">100</span> 점</span>
+            </div>
+
+            <div class="pt-2 text-center">
+              <span class="text-[10px] font-mono text-stone-500 uppercase tracking-widest block mb-1">종합 칭호</span>
+              <h3 class="text-2xl font-mono font-extrabold text-cyber-glow glow-cyan" id="res-title-text">
+                나비에-스토크스 마스터
               </h3>
-              <p id="result-title-desc" class="text-xs md:text-sm text-stone-600 leading-relaxed px-2 font-serif">
-                칭호에 대한 위트 있고 고풍스러운 상세 해석이 들어갑니다.
+              <p class="text-xs text-stone-400 leading-relaxed font-sans mt-2" id="res-title-desc">
+                종합 칭호에 대한 설명이 들어갑니다.
               </p>
-            </div>
-          </div>
-
-          <!-- Shareable Polaroid Card -->
-          <div class="mb-8">
-            <h4 class="text-xs uppercase font-bold tracking-wider text-vintage-charcoal mb-3">
-              📝 오늘의 셰익스피어 한 줄 카드
-            </h4>
-            
-            <!-- Polaroid Style Card for Screenshotting -->
-            <div id="polaroid-card" class="bg-[#FAF8F5] border border-parchment-dark rounded p-6 shadow-md max-w-xs mx-auto text-left relative overflow-hidden transition-all duration-300 hover:rotate-1">
-              <!-- Vintage Card Boarder Accent -->
-              <div class="absolute inset-2 border border-dotted border-parchment-gold/40 pointer-events-none"></div>
-              
-              <div class="flex justify-between items-start mb-6">
-                <span class="text-xs font-serif text-stone-400">Shakespeare Quest</span>
-                <span class="text-xs text-parchment-gold">✦</span>
-              </div>
-              
-              <!-- Quote text -->
-              <p id="card-quote-ko" class="font-serif-title text-sm md:text-base font-bold text-vintage-charcoal leading-relaxed mb-4 min-h-[4rem]">
-                "세상은 하나의 거대한 무대요, 모든 인간은 배우에 불과하다."
-              </p>
-              
-              <!-- English quote -->
-              <p id="card-quote-en" class="font-serif italic text-xs text-stone-500 mb-6 min-h-[3rem]">
-                "All the world's a stage, and all the men and women merely players."
-              </p>
-              
-              <!-- Source -->
-              <div class="border-t border-parchment-dark/60 pt-3 flex justify-between items-center text-xs">
-                <span id="card-quote-source" class="font-serif font-bold text-vintage-burgundy">
-                  《뜻대로 하세요》
-                </span>
-                <span class="text-[10px] text-stone-400 font-sans tracking-tight">card #01</span>
-              </div>
-            </div>
-
-            <!-- Card Control Buttons -->
-            <div class="flex justify-center gap-2 mt-4 max-w-xs mx-auto">
-              <button onclick="copyQuoteCard()" class="btn-press flex-grow flex items-center justify-center gap-1.5 py-2 px-3 text-xs bg-parchment hover:bg-white border border-parchment-dark text-vintage-charcoal rounded font-medium shadow-sm transition duration-300">
-                <span>📋</span> 대사 텍스트 복사
-              </button>
-              <button onclick="drawNewQuote()" class="btn-press flex-grow flex items-center justify-center gap-1.5 py-2 px-3 text-xs bg-parchment hover:bg-white border border-parchment-dark text-vintage-charcoal rounded font-medium shadow-sm transition duration-300">
-                <span>🎲</span> 다른 카드 뽑기
-              </button>
             </div>
           </div>
 
           <!-- Bottom Actions -->
-          <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-sm mx-auto border-t border-parchment-dark pt-6">
-            <button onclick="restartGame()" class="btn-press flex-1 py-3 bg-vintage-burgundy hover:bg-vintage-burgundyHover text-parchment-light font-serif font-bold rounded shadow transition duration-300">
-              다시 도전하기
-            </button>
-            <button onclick="goHome()" class="btn-press flex-1 py-3 bg-parchment hover:bg-white border border-parchment-dark text-vintage-charcoal font-serif font-bold rounded shadow transition duration-300">
-              메인 화면으로
+          <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+            <button onclick="restartLobby()" class="flex-1 py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+              처음으로 돌아가기
             </button>
           </div>
         </div>
@@ -516,15 +583,9 @@
     </div>
   </main>
 
-  <!-- Notification Toast (Hidden by default) -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-vintage-charcoal text-parchment-light rounded-full text-xs md:text-sm font-medium shadow-lg border border-parchment-gold/30 flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
-    <span id="toast-icon">✨</span>
-    <span id="toast-message">클립보드에 복사되었습니다!</span>
-  </div>
-
-  <!-- Footer -->
-  <footer class="border-t border-parchment-dark py-4 bg-parchment-light text-center text-xs text-stone-500 font-serif">
-    © 2026 Shakespeare Quest. "All the world's a stage, and all the men and women merely players."
+  <!-- Footer Section -->
+  <footer class="border-t border-cyber-border py-4 bg-cyber-card/50 text-center text-xs text-stone-600 font-mono">
+    © 2026 Fluid Quest Laboratory. Designed for Fluid Dynamics Learners.
   </footer>
 
   <!-- ========================================== -->
@@ -532,615 +593,884 @@
   <!-- ========================================== -->
   <script>
     /* ========================================== */
-    /*               GAME STATE & DATA            */
+    /*             GLOBAL STATE                   */
     /* ========================================== */
     
-    // Application state
     let state = {
-      nickname: '익명의 학도',
-      activeScreen: 'home', // 'home' | 'quiz' | 'story' | 'result'
+      stars: {
+        stage1: 0,
+        stage2: 0,
+        stage3: 0
+      },
+      currentView: 'lobby',
       
-      // Quiz State
+      // Stage 1 variables
+      stage1: {
+        d2: 60,                // throat radius (adjustable 20 ~ 60)
+        v1: 2.0,               // inlet velocity (fixed)
+        targetReachedTime: 0,  // ms when target condition is met
+        isSolved: false
+      },
+      
+      // Stage 2 variables
+      stage2: {
+        velocity: 1.0,         // adjustable 0.1 ~ 2.0
+        viscosity: 0.03,       // adjustable 0.001 ~ 0.05
+        targetReachedTime: 0,  // ms when target condition is met
+        isSolved: false,
+        vortices: [],
+        vortexTimer: 0
+      },
+      
+      // Stage 3 Quiz variables
       quiz: {
         currentIndex: 0,
         score: 0,
-        wrongAttempts: 0,
-        firstTryCorrectCount: 0
-      },
-      
-      // Story State
-      story: {
-        currentSceneIndex: 0,
-        originalityScore: 0, // 0 to 100 based on matching A vs B
-        choicesMade: [] // array of 'A' or 'B'
+        answered: false,
+        stars: 0
       }
     };
 
-    // Quiz Questions Data (5 items)
-    const quizQuestions = [
+    // Quiz Database (5 conceptual engineering questions)
+    const quizDatabase = [
       {
-        quoteKo: "죽느냐 사느냐, 그것이 문제로다.",
-        quoteEn: "To be, or not to be, that is the question.",
+        question: "유체가 고체(Solid)와 구별되는 역학적인 가장 핵심적인 거동 특성은 무엇입니까?",
         choices: [
-          "《리어왕》 - 리어왕",
-          "《햄릿》 - 햄릿 왕세자",
-          "《맥베스》 - 맥베스",
-          "《오셀로》 - 오셀로"
+          "압력을 받으면 체적이 팽창한다.",
+          "미세한 전단 응력(Shear Stress)이라도 작용하면 멈추지 않고 지속적으로 변형된다.",
+          "전단 응력에 저항해 항상 복원력을 가진다.",
+          "온도가 상승하면 항상 밀도가 기하급수적으로 증가한다."
         ],
         answerIndex: 1,
-        hint: "삼촌에 의해 독살당한 부왕의 유령을 만나 깊은 고뇌에 빠진 덴마크 왕세자의 고백입니다.",
-        explanation: "이 대사는 셰익스피어의 4대 비극 중 하나인 《햄릿》 3막 1장에서 햄릿 왕세자가 읊조리는 유명한 독백입니다.\n\n단순히 '생과 사의 갈림길'을 넘어 행동과 주저함, 삶이 주는 고난과 저승에 대한 두려움 사이에서 방황하는 인간 실존의 본질적 고뇌를 압축적으로 묘사하여, 세계 문학사상 가장 심오한 독백으로 꼽힙니다."
+        explanation: "유체는 정지 상태에서 전단 응력(마찰력)을 견디지 못합니다. 아주 미세한 전단 응력이 인가되더라도 고체처럼 변형 후 정지하지 못하고, 힘이 가해지는 동안 끝없이 흐르며 계속해서 변형되는 성질을 가집니다."
       },
       {
-        quoteKo: "아름다운 것은 더럽고, 더러운 것은 아름답다.",
-        quoteEn: "Fair is foul, and foul is fair.",
+        question: "점성력(Viscous Force)에 대한 관성력(Inertial Force)의 무차원 비를 뜻하며, 유동의 층류/난류 상태를 가르는 척도는?",
         choices: [
-          "《로미오와 줄리엣》 - 로미오",
-          "《템페스트》 - 프로스페로",
-          "《맥베스》 - 세 마녀",
-          "《베니스의 상인》 - 포샤"
+          "마하 수 (Mach Number)",
+          "프란틀 수 (Prandtl Number)",
+          "레이놀즈 수 (Reynolds Number)",
+          "프루드 수 (Froude Number)"
         ],
         answerIndex: 2,
-        hint: "맥베스의 야망을 격발시키며 안개와 폭풍 속에서 춤추는 초자연적인 존재들입니다.",
-        explanation: "이 대사는 스코틀랜드 비극 《맥베스》 1막 1장에서 세 마녀가 부르는 기괴한 합창의 일부입니다.\n\n이 한 문장은 작품 전체의 주제인 '가치의 혼돈과 기만적인 매혹'을 통렬히 상징합니다. 아름다운 약속 속에 파멸을 감춘 욕망의 이중성과, 윤리적 기준이 거꾸로 뒤집히는 비극적 상황을 탁월하게 암시하고 있습니다."
+        explanation: "레이놀즈 수(Re = ρvD/μ)는 관성력과 점성력의 비를 나타내는 무차원수입니다. 이 값이 커질수록 점성에 의한 마찰 제어력보다 운동의 관성력이 지배적이 되어 유동이 불안정해지고 결국 난류(Turbulent Flow)로 전이됩니다."
       },
       {
-        quoteKo: "아, 로미오! 당신은 왜 로미오인가요?",
-        quoteEn: "O Romeo, Romeo! wherefore art thou Romeo?",
+        question: "점성계수(Dynamic Viscosity, μ)의 차원 및 SI 기본 단위로 올바르게 표시된 것은 무엇입니까?",
         choices: [
-          "《로미오와 줄리엣》 - 줄리엣",
-          "《십이야》 - 바이올라",
-          "《베로나의 두 신사》 - 실비아",
-          "《한여름 밤의 꿈》 - 헬레나"
+          "Pa·s 또는 kg/(m·s)",
+          "N/s 또는 kg·m/s²",
+          "m²/s 또는 N·s",
+          "kg/m³ 또는 Pa/s"
         ],
         answerIndex: 0,
-        hint: "가문 간의 원수 관계에도 불구하고 테라스 밑에 서 있는 몬테규 가의 연인을 부르는 줄리엣의 외침입니다.",
-        explanation: "이 대사는 《로미오와 줄리엣》 2막 2장의 그 유명한 발코니 장면에서 줄리엣이 던지는 탄식입니다.\n\n여기서 'wherefore'는 '어디에(where)'가 아니라 '왜(why)'를 의미합니다. 줄리엣은 '당신은 왜 내가 사랑해서는 안 될 원수 가문인 로미오라는 이름을 가지고 태어났느냐'고 슬퍼하며, 이름이라는 사회적 허울을 벗겨내고 존재 그 자체를 사랑하겠다는 열정적 고백을 드러냅니다."
+        explanation: "뉴턴의 점성 법칙(전단응력 = 점성계수 × 속도기울기)에 의해 μ = τ / (du/dy) 입니다. 단위로 전개하면 N/m² / (1/s) = N·s/m² = Pa·s 가 됩니다. 질량 단위로 환산하면 kg/(m·s) 입니다."
       },
       {
-        quoteKo: "아무것도 얻지 못할 것이다, 아무 말도 하지 않으면.",
-        quoteEn: "Nothing will come of nothing: speak again.",
+        question: "배관을 흐르는 물과 같은 '비압축성 유체'가 정상류로 흐를 때, 배관 단면적이 2배로 급격히 확대된다면 평균 유속의 변화는?",
         choices: [
-          "《줄리어스 시저》 - 브루투스",
-          "《리어왕》 - 리어왕",
-          "《자에는 자로》 - 이사벨라",
-          "《맥베스》 - 레이디 맥베스"
-        ],
-        answerIndex: 1,
-        hint: "아부하지 않겠다는 막내딸 코델리아의 침묵을 분노로 응수하는 늙고 오만한 영국 군주의 경고입니다.",
-        explanation: "이 대사는 비극 《리어왕》 1막 1장에서 늙은 리어왕이 진심의 침묵을 지키는 셋째 딸 코델리아에게 던지는 가차 없는 한마디입니다.\n\n그리스 철학적 명제인 '무(無)에서는 아무것도 생겨나지 않는다'를 차용한 이 문장은, 아첨을 거부하고 침묵한 막내딸을 오판하여 재산을 몰수하고 비극의 구렁텅이로 빠지는 리어왕 자신의 '눈먼 어리석음(비극적 오만)'을 강하게 부각시킵니다."
-      },
-      {
-        quoteKo: "우리는 꿈과 같은 존재이며, 우리의 짧은 인생은 잠으로 둘러싸여 있다.",
-        quoteEn: "We are such stuff as dreams are made on, and our little life is rounded with a sleep.",
-        choices: [
-          "《한여름 밤의 꿈》 - 오베론",
-          "《뜻대로 하세요》 - 자크",
-          "《템페스트》 - 프로스페로",
-          "《겨울 이야기》 - 레온테스"
+          "2배로 증가한다.",
+          "변하지 않고 유지된다.",
+          "절반(1/2배)으로 감소한다.",
+          "4분의 1(1/4배)로 감소한다."
         ],
         answerIndex: 2,
-        hint: "밀라노의 폐위된 공작이자 마법사로서, 연극의 환상을 빗대 인생의 무상함을 통찰하는 인물의 대사입니다.",
-        explanation: "이 대사는 셰익스피어 만년의 걸작 로맨스 극 《템페스트》 4막 1장에서 프로스페로가 혼례를 위한 환상 연극을 거두며 던지는 연설입니다.\n\n눈앞의 화려한 볼거리들이 공기 속으로 사라지듯, 우리가 발 딛고 선 문명과 우리의 삶마저 한바탕 꿈에 불과하다는 셰익스피어 생애 최후의 깊은 예술적·철학적 통찰이자 인생의 허무와 초탈을 조화롭게 녹여낸 명문입니다."
-      }
-    ];
-
-    // Story Chapters Data (Hamlet Narrative - 3 chapters)
-    const storyScenes = [
-      {
-        title: "제 1 막: 성벽 위의 영혼 (유령의 복수 명령)",
-        desc: "차가운 밤바람이 불어오는 엘시노어 성의 파수벽. 선왕의 모습을 한 유령이 햄릿 왕세자, 당신 앞에 모습을 드러냈습니다.\n유령은 귓가에 대고 숨겨진 비밀을 흘려보냅니다.\n\"나를 죽인 자는 현 왕이자 내 동생 클라우디우스다! 그가 내 침소에 독을 흘려 넣었느니라. 나의 원한을 갚아다오, 햄릿!\"\n유령의 소름 끼치는 명령에 온몸이 얼어붙는 지금, 당신은 어떤 결단을 내리시겠습니까?",
-        choiceA: {
-          tag: "A",
-          title: "광기를 가장하여 내막 파악하기",
-          desc: "미친 척 연기를 시작하여 삼촌의 경계를 풀고 확실한 죄증을 탐색한다.",
-          outcome: "햄릿은 광인을 연기하기 시작합니다. 삼촌 클라우디우스는 그를 경계하며 감시를 지시하고, 궁정은 햄릿의 광기 원인을 두고 수근거립니다. 비록 시간은 지체되지만, 햄릿은 삼촌의 마음에 불을 지를 기회를 얻습니다.",
-          analysis: "원작과 동일한 흐름을 선택했습니다!\n셰익스피어는 햄릿에게 거친 복수자 대신 '생각하는 인텔리'의 면모를 부여했습니다. 햄릿은 즉각 피를 흘리는 대신 '미친 척' 연기하며 심리 전술을 택합니다. 이 유예는 햄릿의 복잡한 내면 독백과 문학사 최고의 철학적 갈등들을 잉태하게 됩니다."
-        },
-        choiceB: {
-          tag: "B",
-          title: "즉각적인 심판 (정면 격돌)",
-          desc: "유령의 말이 떨어지자마자 칼을 뽑아 국왕의 침소로 난입해 파멸을 부른다.",
-          outcome: "햄릿은 분노하여 칼을 뽑고 왕의 방으로 뛰어들지만, 왕실 근위대에게 사로잡힙니다. 클라우디우스는 그를 반역죄로 다스리며, '왕세자가 급성 발작을 일으켜 광기에 사로잡혔다'며 잉글랜드로 긴급 추방해 버립니다. 외롭게 몰락하는 배드 엔딩에 다가갑니다.",
-          analysis: "원작과 대치되는 대안적 행동입니다!\n만약 햄릿이 일반적인 '피의 복수극(당대 유행하던 복수비극)'의 전형이었다면 당장 돌격했을 것입니다. 그러나 셰익스피어는 이런 성급한 전개를 거부했습니다. 만약 돌격했다면 권력자의 덫에 쉽게 희생되었거나, 정당한 복수가 아닌 반역의 음모자로 묻혀 버렸을 것이기 때문입니다."
-        }
+        explanation: "질량보존법칙에서 파생된 연속 방정식(Q = A₁v₁ = A₂v₂ = const)에 의해 밀도가 일정한 비압축성 유체는 단면적(A)과 평균유속(v)의 곱이 항상 일정해야 합니다. 단면적이 2배가 되면 유속은 1/2배로 낮아집니다."
       },
       {
-        title: "제 2 막: 기도하는 왕 (두 번째 유예)",
-        desc: "거짓 광기 속에 기회를 엿보던 중, 연극 《쥐덫》을 통해 삼촌의 죄증을 완벽하게 간파했습니다.\n어두운 궁전 복도를 걷던 중, 혼자 무릎을 꿇고 고해성사하며 기도 중인 클라우디우스 왕을 발견합니다.\n그의 등은 무방비 상태이며, 당신의 손은 칼자루를 쥐고 있습니다. 일격에 원수를 갚을 천금 같은 기회, 햄릿은 어떻게 할까요?",
-        choiceA: {
-          tag: "A",
-          title: "칼을 거두고 복수를 유예하기",
-          desc: "참회 중인 삼촌을 지금 죽이면 그의 영혼이 천국으로 갈 터이니, 죄악을 저지를 다음 기회로 미룬다.",
-          outcome: "햄릿은 칼을 거둡니다. \"지금 복수하면 그는 천국으로 가겠지. 그것은 복수가 아니라 보상이다.\" 햄릿은 뒤돌아 서며 왕비의 방으로 향하고, 왕은 기도 후 혼잣말로 고백합니다. \"말은 솟구치나 생각은 땅에 머무는구나. 진심 없는 참회는 하늘에 닿지 못하지.\"",
-          analysis: "원작과 동일한 흐름을 선택했습니다!\n셰익스피어 비극 중 가장 강렬한 '복수의 유예'입니다. 햄릿은 사후 세계의 심판까지 고려하며 삼촌을 완벽한 지옥으로 보내려 독백합니다. 아이러니하게도 왕은 사실 진정한 회개를 하지 못하고 있었으므로, 햄릿이 칼을 꽂았더라도 천국에 가지 못했을 것입니다. 이 철학적 주저함이 파국을 늦추고 비극을 확장시킵니다."
-        },
-        choiceB: {
-          tag: "B",
-          title: "망설임 없이 등을 찌르기",
-          desc: "사후 세계의 상벌을 논할 시간이 없다. 원수의 생명을 끊고 선왕의 복수를 마친다.",
-          outcome: "서늘한 검이 기도하던 삼촌의 등을 꿰뚫습니다. 클라우디우스는 피를 흘리며 쓰러집니다. 복수는 성공했으나, 신성한 기도의 공간에서 무장하지 않은 군주를 급습해 죽인 광경은 궁정에 큰 충격을 줍니다. 햄릿은 '영혼을 잃은 복수자'로 심판을 받게 됩니다.",
-          analysis: "원작과 대치되는 대안적 행동입니다!\n일촉즉발의 순간에 복수를 끝냈다면 폴로니어스가 칼에 맞을 일도, 그로 인해 오필리아가 미쳐 물에 빠질 일도 없었을 것입니다. 많은 무고한 목숨을 구했을 테지만, 기도의 순간에 행한 잔인한 기습은 햄릿을 도덕적 우위에서 끌어내려 그를 평범한 암살자로 격하시키고 맙니다."
-        }
-      },
-      {
-        title: "제 3 막: 독 묻은 칼날 (최후의 대결)",
-        desc: "운명의 수레바퀴는 종막을 향해 구릅니다. 클라우디우스의 농간으로 독 묻은 검을 쥔 레어티스와의 검술 시합이 열렸습니다.\n이미 왕비 거트루드는 독배를 마시고 숨을 거두었고, 당신 역시 상처를 입어 독이 몸에 퍼져가고 있습니다.\n레어티스가 진실을 울부짖습니다. \"모두 왕(삼촌)이 꾸민 짓이다!\" 목숨이 꺼져가는 마지막 찰나, 당신은 어떻게 극을 마무리하시겠습니까?",
-        choiceA: {
-          tag: "A",
-          title: "왕을 처단하고 진실을 세상에 유언하기",
-          desc: "삼촌을 찔러 단죄한 뒤 독배를 부어 완벽히 응징하고, 절친 호레이쇼에게 진실을 전하도록 당부한다.",
-          outcome: "햄릿은 마지막 힘을 쥐어짜 클라우디우스 왕을 칼로 찌르고 독주를 억지로 마시게 해 복수를 완수합니다. 숨을 거두며 햄릿은 자결하려는 호레이쇼를 말립니다. \"나를 형제라 생각한다면 숨을 참고 고통스러운 세상에 살아남아, 나의 억울한 사연과 진실을 널리 알려다오.\"",
-          analysis: "원작과 동일한 흐름을 선택했습니다!\n대단원의 비극적 정화(Katharsis)입니다. 셰익스피어는 햄릿 왕가를 멸망시켰으나, 그의 고귀한 넋과 진실은 충직한 호레이쇼의 입을 빌려 살아남아 인류의 역사적 기억이 되도록 만들었습니다. 덴마크 왕국은 노르웨이의 포틴브라스에게 넘어가며 새로운 질서를 맞이합니다."
-        },
-        choiceB: {
-          tag: "B",
-          title: "대타협과 평화적 구걸",
-          desc: "검을 버리고 다 타버린 몸으로 삼촌에게 다가가 피의 악순환을 멈추고 궁정의 화해를 청한다.",
-          outcome: "햄릿은 피 묻은 칼을 던져버리고 왕에게 다가가 평화를 간청합니다. 그러나 간교한 클라우디우스는 이를 비웃으며 경비병들에게 햄릿을 끌어내라고 명령합니다. 햄릿은 진실을 밝히지도 못한 채 독에 침식되어 쓸쓸히 홀로 눈을 감습니다.",
-          analysis: "원작과 대치되는 대안적 행동입니다!\n비극의 파국은 피할 수 없는 정당한 파멸과 단죄에서 옵니다. 이미 피로 얼룩진 엘시노어 궁에서 마지막 순간의 평화 요청은 문학적 비극을 어설픈 감상주의로 타락시킵니다. 셰익스피어는 주인공의 장렬한 최후와 호레이쇼의 유언을 통해 햄릿을 한 명의 영웅이자 지성인으로 박제했습니다."
-        }
-      }
-    ];
-
-    // Quote List for Today's Card (8 options)
-    const cardQuotes = [
-      {
-        quoteKo: "죽느냐 사느냐, 그것이 문제로다.",
-        quoteEn: "To be, or not to be, that is the question.",
-        source: "《햄릿 (Hamlet)》"
-      },
-      {
-        quoteKo: "아름다운 것은 더럽고, 더러운 것은 아름답다.",
-        quoteEn: "Fair is foul, and foul is fair.",
-        source: "《맥베스 (Macbeth)》"
-      },
-      {
-        quoteKo: "아, 로미오! 당신은 왜 로미오인가요?",
-        quoteEn: "O Romeo, Romeo! wherefore art thou Romeo?",
-        source: "《로미오와 줄리엣 (Romeo and Juliet)》"
-      },
-      {
-        quoteKo: "아무것도 얻지 못할 것이다, 아무 말도 하지 않으면.",
-        quoteEn: "Nothing will come of nothing: speak again.",
-        source: "《리어왕 (King Lear)》"
-      },
-      {
-        quoteKo: "우리는 꿈과 같은 존재이며, 우리의 짧은 인생은 잠으로 둘러싸여 있다.",
-        quoteEn: "We are such stuff as dreams are made on, and our little life is rounded with a sleep.",
-        source: "《템페스트 (The Tempest)》"
-      },
-      {
-        quoteKo: "세상은 하나의 거대한 무대요, 모든 인간은 배우에 불과하다.",
-        quoteEn: "All the world's a stage, and all the men and women merely players.",
-        source: "《뜻대로 하세요 (As You Like It)》"
-      },
-      {
-        quoteKo: "겁쟁이는 죽기 전에 수없이 죽지만, 용감한 자는 오직 한 번만 죽음을 맛본다.",
-        quoteEn: "Cowards die many times before their deaths; the valiant never taste of death but once.",
-        source: "《줄리어스 시저 (Julius Caesar)》"
-      },
-      {
-        quoteKo: "왕관을 쓴 머리는 편히 쉬지 못하노라.",
-        quoteEn: "Uneasy lies the head that wears a crown.",
-        source: "《헨리 4세 2부 (Henry IV, Part 2)》"
+        question: "유체를 개별 분자의 불연속적 거동이 아닌, 공간상에 밀도와 속도가 골고루 메꿔져 있는 것으로 가정하여 수학적 해석을 가능하게 돕는 이론은?",
+        choices: [
+          "열역학 제2법칙 (Second Law of Thermodynamics)",
+          "연속체 가설 (Continuum Hypothesis)",
+          "이상기체 가설 (Ideal Gas Hypothesis)",
+          "나비에-스토크스 보존법칙 (Navier-Stokes Conservation)"
+        ],
+        answerIndex: 1,
+        explanation: "연속체 가설은 유체의 평균 자유 행로가 관심 있는 물리적 척도보다 훨씬 작을 때, 개별 분자 사이의 미시적인 빈 공간을 무시하고 유동 물질이 빈틈없이 꽉 채워진 가상의 연속 매체로 취급하는 대전제입니다. 이를 통해 밀도, 압력, 속도를 공간과 시간의 미분가능한 함수로 처리할 수 있습니다."
       }
     ];
 
     /* ========================================== */
-    /*               INITIALIZATION               */
+    /*             INITIALIZATION                 */
     /* ========================================== */
     
     document.addEventListener("DOMContentLoaded", () => {
-      // Load saved nickname if exists
-      const savedName = localStorage.getItem("shakespeare_quest_nickname");
-      if (savedName) {
-        state.nickname = savedName;
-        document.getElementById("nickname-input").value = savedName;
-        updateUserBadge(savedName);
+      // Load stored star values if any
+      const savedStars = localStorage.getItem("fluid_quest_stars");
+      if (savedStars) {
+        try {
+          state.stars = JSON.parse(savedStars);
+          updateHeaderStars();
+        } catch(e) {}
       }
       
-      // Setup nickname keypress listener
-      document.getElementById("nickname-input").addEventListener("input", (e) => {
-        const val = e.target.value.trim() || '익명의 학도';
-        state.nickname = val;
-        localStorage.setItem("shakespeare_quest_nickname", val);
-        updateUserBadge(val);
-      });
+      // Setup event listeners for inputs
+      setupSliders();
       
-      // Render initial screen
-      showScreen('home');
+      // Start Simulation loop
+      requestAnimationFrame(simLoop);
+      
+      // Initialize view
+      switchView('lobby');
     });
 
-    function updateUserBadge(name) {
-      document.getElementById("header-nickname").textContent = name;
-      document.getElementById("result-username").textContent = name;
+    function setupSliders() {
+      // Stage 1
+      const s1Slider = document.getElementById("s1-d2-slider");
+      s1Slider.addEventListener("input", (e) => {
+        state.stage1.d2 = parseFloat(e.target.value);
+        document.getElementById("s1-d2-val").textContent = state.stage1.d2;
+      });
+      
+      // Stage 2
+      const s2VSlider = document.getElementById("s2-v-slider");
+      s2VSlider.addEventListener("input", (e) => {
+        state.stage2.velocity = parseFloat(e.target.value);
+        document.getElementById("s2-v-val").textContent = state.stage2.velocity.toFixed(2);
+      });
+      
+      const s2MuSlider = document.getElementById("s2-mu-slider");
+      s2MuSlider.addEventListener("input", (e) => {
+        state.stage2.viscosity = parseFloat(e.target.value);
+        document.getElementById("s2-mu-val").textContent = state.stage2.viscosity.toFixed(3);
+      });
     }
 
-    /* ========================================== */
-    /*            SCREEN NAVIGATION               */
-    /* ========================================== */
-    
-    function showScreen(screenId) {
-      // Hide all screens
-      document.getElementById("screen-home").classList.add("hidden");
-      document.getElementById("screen-quiz").classList.add("hidden");
-      document.getElementById("screen-story").classList.add("hidden");
-      document.getElementById("screen-result").classList.add("hidden");
+    function updateHeaderStars() {
+      const totalStars = state.stars.stage1 + state.stars.stage2 + state.stars.stage3;
+      document.getElementById("header-stars").textContent = `★ ${totalStars}`;
       
-      // Show requested screen
-      document.getElementById(`screen-${screenId}`).classList.remove("hidden");
-      state.activeScreen = screenId;
+      // Lobby Labels Update
+      document.getElementById("lobby-stars-s1").textContent = state.stars.stage1 > 0 ? `★`.repeat(state.stars.stage1) : "★ 미도전";
+      document.getElementById("lobby-stars-s2").textContent = state.stars.stage2 > 0 ? `★`.repeat(state.stars.stage2) : "★ 미도전";
+      document.getElementById("lobby-stars-s3").textContent = state.stars.stage3 > 0 ? `★`.repeat(state.stars.stage3) : "★ 미도전";
+    }
+
+    function switchView(viewName) {
+      // Hide all views
+      document.getElementById("view-lobby").classList.add("hidden");
+      document.getElementById("view-stage1").classList.add("hidden");
+      document.getElementById("view-stage2").classList.add("hidden");
+      document.getElementById("view-quiz").classList.add("hidden");
+      document.getElementById("view-result").classList.add("hidden");
       
-      // Scroll to top
+      // Show requested view
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      state.currentView = viewName;
+      
+      // Setup state resets on enter
+      if (viewName === 'stage1') {
+        state.stage1.targetReachedTime = 0;
+        state.stage1.isSolved = false;
+        state.stage1.d2 = 60;
+        document.getElementById("s1-d2-slider").value = 60;
+        document.getElementById("s1-d2-val").textContent = 60;
+        initStage1Particles();
+      } else if (viewName === 'stage2') {
+        state.stage2.targetReachedTime = 0;
+        state.stage2.isSolved = false;
+        state.stage2.velocity = 1.0;
+        state.stage2.viscosity = 0.030;
+        document.getElementById("s2-v-slider").value = 1.0;
+        document.getElementById("s2-v-val").textContent = "1.00";
+        document.getElementById("s2-mu-slider").value = 0.030;
+        document.getElementById("s2-mu-val").textContent = "0.030";
+        state.stage2.vortices = [];
+        state.stage2.vortexTimer = 0;
+        initStage2Particles();
+      } else if (viewName === 'quiz') {
+        startQuizMode();
+      }
+      
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function goHome() {
-      showScreen('home');
-    }
-
-    function confirmGoHome(event) {
+    function confirmGoLobby(event) {
       event.preventDefault();
-      if (state.activeScreen === 'quiz' || state.activeScreen === 'story') {
-        if (confirm("게임을 중단하고 메인 화면으로 돌아가시겠습니까? 진행 중인 기록은 유실됩니다.")) {
-          goHome();
+      if (state.currentView === 'stage1' || state.currentView === 'stage2' || state.currentView === 'quiz') {
+        if (confirm("실습이나 평가를 중단하고 메인 로비로 복귀하시겠습니까? 진행 중인 실습 진행도는 취소됩니다.")) {
+          switchView('lobby');
         }
       } else {
-        goHome();
+        switchView('lobby');
       }
     }
 
     /* ========================================== */
-    /*                 MODE 1: QUIZ               */
+    /*           PHYSICS MATH SIMULATOR           */
+    /* ========================================== */
+    
+    // Canvas sizing constants
+    const SIM_W = 640;
+    const SIM_H = 320;
+    const CENTER_Y = 160;
+    
+    // Particle arrays
+    let stage1Particles = [];
+    let stage2Particles = [];
+    
+    // 1. Stage 1 Particles Setup
+    function initStage1Particles() {
+      stage1Particles = [];
+      const densityCount = 140;
+      for (let i = 0; i < densityCount; i++) {
+        stage1Particles.push({
+          x: Math.random() * SIM_W,
+          h: (Math.random() * 2) - 1, // normalized height relative to local pipe center (-1 to 1)
+          color: 'rgba(0, 240, 255, ' + (0.3 + Math.random() * 0.5) + ')'
+        });
+      }
+    }
+
+    // Bernoulli pipe boundary function: returns the local radius R at coordinate x
+    function getPipeRadius(x) {
+      const R1 = 60;          // Inlet radius
+      const R2 = state.stage1.d2;  // Throat radius (adjustable)
+      const R3 = 60;          // Outlet radius
+      
+      if (x < 160) {
+        return R1;
+      } else if (x >= 160 && x < 260) {
+        // Smooth transition inlet -> throat using cosine interpolation
+        const t = (x - 160) / 100;
+        const interp = (1 - Math.cos(t * Math.PI)) / 2;
+        return R1 + (R2 - R1) * interp;
+      } else if (x >= 260 && x < 380) {
+        return R2;
+      } else if (x >= 380 && x < 480) {
+        // Smooth transition throat -> outlet using cosine interpolation
+        const t = (x - 380) / 100;
+        const interp = (1 - Math.cos(t * Math.PI)) / 2;
+        return R2 + (R3 - R2) * interp;
+      } else {
+        return R3;
+      }
+    }
+
+    // 2. Stage 2 Particles Setup
+    function initStage2Particles() {
+      stage2Particles = [];
+      const densityCount = 200;
+      for (let i = 0; i < densityCount; i++) {
+        stage2Particles.push({
+          x: Math.random() * SIM_W,
+          y: Math.random() * SIM_H,
+          color: 'rgba(0, 240, 255, ' + (0.35 + Math.random() * 0.55) + ')'
+        });
+      }
+    }
+
+    /* ========================================== */
+    /*             MAIN SIMULATION LOOP           */
+    /* ========================================== */
+    
+    let lastTime = 0;
+    
+    function simLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+      
+      // Limit physics dt to prevent huge jumps when tab is inactive
+      const dtClamped = Math.min(dt, 0.1);
+      
+      if (state.currentView === 'stage1') {
+        updateStage1(dtClamped);
+        drawStage1();
+      } else if (state.currentView === 'stage2') {
+        updateStage2(dtClamped);
+        drawStage2();
+      }
+      
+      requestAnimationFrame(simLoop);
+    }
+
+    /* ========================================== */
+    /*             STAGE 1 PHYSICS ENGINE         */
+    /* ========================================== */
+    
+    function updateStage1(dt) {
+      const R1 = 60;
+      const v1 = state.stage1.v1; // 2.0 m/s
+      
+      // Update particles
+      stage1Particles.forEach(p => {
+        const rx = getPipeRadius(p.x);
+        // local velocity v(x) based on conservation of flow A1*v1 = A2*v2 -> 3D flow is R1^2 * v1 = rx^2 * vx
+        const vx = v1 * Math.pow(R1 / rx, 2);
+        
+        // Advance particle x coordinate
+        p.x += vx * 120 * dt; // speed scale factor
+        
+        // Wrap around boundary
+        if (p.x > SIM_W) {
+          p.x = 0;
+          p.h = (Math.random() * 2) - 1; // pick new vertical slot
+        }
+      });
+      
+      // Calculate display values at locations: Inlet (80px), Throat (320px), Outlet (560px)
+      const r_inlet = getPipeRadius(80);
+      const r_throat = getPipeRadius(320);
+      const r_outlet = getPipeRadius(560);
+      
+      const v_inlet = v1 * Math.pow(R1 / r_inlet, 2);
+      const v_throat = v1 * Math.pow(R1 / r_throat, 2);
+      const v_outlet = v1 * Math.pow(R1 / r_outlet, 2);
+      
+      // Bernoulli Pressure derivation: P_throat = P_inlet - 0.5 * rho * (v_throat^2 - v_inlet^2)
+      // Let's use a scaled factor: rho = 1.0, scale pressure so it drops beautifully
+      const P_inlet = 50.0; // kPa (gauge pressure)
+      const density = 1.2;  // dynamic scaling factor
+      const P_throat = P_inlet - 0.5 * density * (Math.pow(v_throat, 2) - Math.pow(v_inlet, 2));
+      const P_outlet = P_inlet - 0.5 * density * (Math.pow(v_outlet, 2) - Math.pow(v_inlet, 2));
+      
+      // Update readouts
+      document.getElementById("s1-v1-read").textContent = v_inlet.toFixed(2);
+      document.getElementById("s1-p1-read").textContent = P_inlet.toFixed(1);
+      
+      document.getElementById("s1-v2-read").textContent = v_throat.toFixed(2);
+      document.getElementById("s1-p2-read").textContent = P_throat.toFixed(1);
+      
+      document.getElementById("s1-v3-read").textContent = v_outlet.toFixed(2);
+      document.getElementById("s1-p3-read").textContent = P_outlet.toFixed(1);
+      
+      // Check mission target: Pressure at throat (P_throat) should be 20.0 kPa (±1.5)
+      const targetMin = 18.5;
+      const targetMax = 21.5;
+      
+      if (P_throat >= targetMin && P_throat <= targetMax && !state.stage1.isSolved) {
+        if (state.stage1.targetReachedTime === 0) {
+          state.stage1.targetReachedTime = Date.now();
+        }
+        
+        const elapsedTime = Date.now() - state.stage1.targetReachedTime;
+        const progress = Math.min((elapsedTime / 2000) * 100, 100);
+        document.getElementById("s1-timer-text").textContent = Math.round(progress) + "%";
+        document.getElementById("s1-progress-bar").style.width = progress + "%";
+        
+        if (elapsedTime >= 2000) {
+          state.stage1.isSolved = true;
+          document.getElementById("modal-success-s1").classList.remove("hidden");
+        }
+      } else {
+        state.stage1.targetReachedTime = 0;
+        document.getElementById("s1-timer-text").textContent = "0%";
+        document.getElementById("s1-progress-bar").style.width = "0%";
+      }
+    }
+
+    function drawStage1() {
+      const canvas = document.getElementById("canvas-stage1");
+      const ctx = canvas.getContext("2d");
+      
+      // Clear canvas
+      ctx.fillStyle = '#F4FAFF';
+      ctx.fillRect(0, 0, SIM_W, SIM_H);
+      
+      // 1. Draw grid backdrop lines
+      ctx.strokeStyle = '#DDEBF6';
+      ctx.lineWidth = 1;
+      const gridSpacing = 20;
+      for (let x = 0; x < SIM_W; x += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, SIM_H);
+        ctx.stroke();
+      }
+      for (let y = 0; y < SIM_H; y += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(SIM_W, y);
+        ctx.stroke();
+      }
+      
+      // 2. Draw Streamlines (continuous curves)
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      const streamlines = [-0.6, -0.3, 0.0, 0.3, 0.6];
+      streamlines.forEach(h => {
+        ctx.beginPath();
+        for (let x = 0; x < SIM_W; x += 5) {
+          const rx = getPipeRadius(x);
+          const y = CENTER_Y + h * rx;
+          if (x === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+      });
+
+      // 3. Draw particles flowing
+      stage1Particles.forEach(p => {
+        const rx = getPipeRadius(p.x);
+        const y = CENTER_Y + p.h * rx;
+        
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Add a small motion trail depending on velocity
+        const v1 = state.stage1.v1;
+        const vx = v1 * Math.pow(60 / rx, 2);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.15)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x, y);
+        ctx.lineTo(p.x - vx * 1.5, y);
+        ctx.stroke();
+      });
+      
+      // 4. Fill solid walls outside the pipe (Dark blocks)
+      ctx.fillStyle = '#FFFFFF';
+      
+      // Top wall shape
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let x = 0; x <= SIM_W; x += 5) {
+        ctx.lineTo(x, CENTER_Y - getPipeRadius(x));
+      }
+      ctx.lineTo(SIM_W, 0);
+      ctx.closePath();
+      ctx.fill();
+      
+      // Bottom wall shape
+      ctx.beginPath();
+      ctx.moveTo(0, SIM_H);
+      for (let x = 0; x <= SIM_W; x += 5) {
+        ctx.lineTo(x, CENTER_Y + getPipeRadius(x));
+      }
+      ctx.lineTo(SIM_W, SIM_H);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Draw borders of pipe (bright neon teal glow lines)
+      ctx.strokeStyle = '#B9D5E8';
+      ctx.lineWidth = 3;
+      
+      // Top wall border
+      ctx.beginPath();
+      for (let x = 0; x <= SIM_W; x += 5) {
+        const y = CENTER_Y - getPipeRadius(x);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      
+      // Bottom wall border
+      ctx.beginPath();
+      for (let x = 0; x <= SIM_W; x += 5) {
+        const y = CENTER_Y + getPipeRadius(x);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      
+      // 6. Draw location indicators & lines
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      
+      const checkX = [80, 320, 560];
+      checkX.forEach((x, i) => {
+        ctx.beginPath();
+        ctx.moveTo(x, CENTER_Y - getPipeRadius(x));
+        ctx.lineTo(x, CENTER_Y + getPipeRadius(x));
+        ctx.stroke();
+      });
+      ctx.setLineDash([]); // Reset dash
+    }
+
+    /* ========================================== */
+    /*             STAGE 2 PHYSICS ENGINE         */
+    /* ========================================== */
+    
+    function updateStage2(dt) {
+      const density = 1000; // ρ = 1000 kg/m³
+      const D = 0.06;       // Cylinder diameter
+      const v = state.stage2.velocity;
+      const mu = state.stage2.viscosity;
+      
+      // Calculate Reynolds Number: Re = (ρ * v * D) / μ
+      const Re = (density * v * D) / mu;
+      
+      document.getElementById("s2-re-read").textContent = Math.round(Re);
+      
+      // Determine flow regime and update text
+      let regimeText = "층류 유동 (Laminar)";
+      let dominanceText = "점성력 지배 (층류)";
+      let colorClass = "text-cyber-glow";
+      
+      if (Re < 1000) {
+        regimeText = "층류 유동 (Laminar)";
+        dominanceText = "점성력 지배 (층류)";
+        colorClass = "text-cyber-glow";
+      } else if (Re >= 1000 && Re < 3000) {
+        regimeText = "카르만 와류 (Vortex)";
+        dominanceText = "관성 vs 점성 경계";
+        colorClass = "text-yellow-400";
+      } else {
+        regimeText = "격렬한 난류 (Turbulent)";
+        dominanceText = "관성력 지배 (난류)";
+        colorClass = "text-cyber-orange";
+      }
+      
+      const indicator = document.getElementById("flow-state-indicator");
+      indicator.textContent = regimeText;
+      indicator.className = colorClass;
+      document.getElementById("s2-dominance-read").textContent = dominanceText;
+
+      // Obstacle parameters
+      const cx = 250;
+      const cy = CENTER_Y;
+      const cr = 30; // 30px radius
+      
+      // Vortex shedding loop for Karman Vortex Street
+      if (Re >= 1000 && Re < 3000) {
+        // Spawn vortex timer
+        state.stage2.vortexTimer += v * 8.0 * dt;
+        if (state.stage2.vortexTimer >= 1.0) {
+          state.stage2.vortexTimer = 0;
+          
+          // Alternate top and bottom vortex cores
+          const alt = state.stage2.vortices.length % 2 === 0;
+          const vy = cy + (alt ? 16 : -16);
+          const sign = alt ? 1 : -1;
+          
+          // Add vortex core
+          state.stage2.vortices.push({
+            x: cx + cr,
+            y: vy,
+            strength: sign * v * 280, // Strength decays over time
+            age: 0,
+            color: alt ? 'rgba(255, 91, 0, 0.4)' : 'rgba(0, 240, 255, 0.4)'
+          });
+        }
+      }
+      
+      // Update vortex cores
+      state.stage2.vortices.forEach(vt => {
+        vt.x += v * 110 * dt; // drifts downstream
+        vt.age += dt;
+        vt.strength *= Math.max(0, 1 - 0.5 * dt); // decays
+      });
+      // Filter out off-screen vortices
+      state.stage2.vortices = state.stage2.vortices.filter(vt => vt.x < SIM_W + 50);
+
+      // Update particle flows
+      stage2Particles.forEach(p => {
+        let dx = p.x - cx;
+        let dy = p.y - cy;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        
+        // Push particle out if it enters the cylinder boundary due to integration steps
+        if (dist < cr + 2) {
+          p.x = cx + (dx / dist) * (cr + 2);
+          p.y = cy + (dy / dist) * (cr + 2);
+          dx = p.x - cx;
+          dy = p.y - cy;
+          dist = cr + 2;
+        }
+
+        // Base velocity calculations: Potential flow around cylinder
+        // u = V_inf * (1 - cr^2 * (x^2 - y^2)/d^4)
+        // v = -V_inf * (2 * cr^2 * x * y)/d^4
+        const distSq = dist * dist;
+        const distQuad = distSq * distSq;
+        const crSq = cr * cr;
+        
+        let vx = v * (1 - (crSq * (dx*dx - dy*dy)) / distQuad);
+        let vy = -v * ((2 * crSq * dx * dy) / distQuad);
+
+        // Add additional wake flow effects based on Re regime
+        if (Re >= 1000 && Re < 3000) {
+          // Karman Vortex Area - Add vortices influence
+          state.stage2.vortices.forEach(vt => {
+            const pdx = p.x - vt.x;
+            const pdy = p.y - vt.y;
+            const pdistSq = pdx*pdx + pdy*pdy;
+            
+            // Only affect particles downstream of vortex position
+            if (pdistSq < 15000 && pdx > -10) {
+              const factor = Math.exp(-pdistSq / 8000); // local influence radius
+              // Biot-savart induced velocity in 2D
+              const denom = pdistSq + 225; // damp denominator near vortex center
+              vx += (-vt.strength * pdy / denom) * factor;
+              vy += (vt.strength * pdx / denom) * factor;
+            }
+          });
+        } else if (Re >= 3000) {
+          // Turbulent Wake regime: Add high frequency chaotic noise in the wake (x > cx)
+          if (dx > cr) {
+            const wakeFactor = Math.min((dx - cr) / 100, 1.0);
+            const noiseX = (Math.random() - 0.5) * v * 8 * wakeFactor;
+            const noiseY = (Math.random() - 0.5) * v * 16 * wakeFactor;
+            vx += noiseX;
+            vy += noiseY;
+          }
+        }
+        
+        // Update position
+        p.x += vx * 120 * dt;
+        p.y += vy * 120 * dt;
+        
+        // Wrap around boundaries
+        if (p.x > SIM_W) {
+          p.x = 0;
+          p.y = Math.random() * SIM_H;
+        }
+        if (p.y < 0 || p.y > SIM_H) {
+          p.x = 0;
+          p.y = Math.random() * SIM_H;
+        }
+      });
+      
+      // Target condition check: 1000 <= Re < 3000 (Karman Vortex Street)
+      if (Re >= 1000 && Re < 3000 && !state.stage2.isSolved) {
+        if (state.stage2.targetReachedTime === 0) {
+          state.stage2.targetReachedTime = Date.now();
+        }
+        
+        const elapsedTime = Date.now() - state.stage2.targetReachedTime;
+        const progress = Math.min((elapsedTime / 2000) * 100, 100);
+        document.getElementById("s2-timer-text").textContent = Math.round(progress) + "%";
+        document.getElementById("s2-progress-bar").style.width = progress + "%";
+        
+        if (elapsedTime >= 2000) {
+          state.stage2.isSolved = true;
+          document.getElementById("modal-success-s2").classList.remove("hidden");
+        }
+      } else {
+        state.stage2.targetReachedTime = 0;
+        document.getElementById("s2-timer-text").textContent = "0%";
+        document.getElementById("s2-progress-bar").style.width = "0%";
+      }
+    }
+
+    function drawStage2() {
+      const canvas = document.getElementById("canvas-stage2");
+      const ctx = canvas.getContext("2d");
+      
+      // Clear canvas
+      ctx.fillStyle = '#F4FAFF';
+      ctx.fillRect(0, 0, SIM_W, SIM_H);
+      
+      // 1. Draw grid backdrop lines
+      ctx.strokeStyle = '#DDEBF6';
+      ctx.lineWidth = 1;
+      const gridSpacing = 20;
+      for (let x = 0; x < SIM_W; x += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, SIM_H);
+        ctx.stroke();
+      }
+      for (let y = 0; y < SIM_H; y += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(SIM_W, y);
+        ctx.stroke();
+      }
+
+      // 2. Draw active vortex cores (very faint glowing circles in wake)
+      state.stage2.vortices.forEach(vt => {
+        ctx.fillStyle = vt.color;
+        ctx.beginPath();
+        // size expands, strength fades
+        const r = 5 + (vt.age * 22);
+        ctx.arc(vt.x, vt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      
+      // 3. Draw flowing particles
+      stage2Particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Draw circular cylinder obstacle
+      const cx = 250;
+      const cy = CENTER_Y;
+      const cr = 30;
+      
+      // Cylinder fill
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Cylinder border
+      ctx.strokeStyle = '#B9D5E8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Cylinder center dot
+      ctx.fillStyle = '#137CBD';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* ========================================== */
+    /*             STAGE 3: CONCEPT QUIZ          */
     /* ========================================== */
     
     function startQuizMode() {
-      // Ensure nickname has a default if empty
-      const inputVal = document.getElementById("nickname-input").value.trim();
-      if (!inputVal) {
-        state.nickname = "익명의 학도";
-        document.getElementById("nickname-input").value = "익명의 학도";
-        updateUserBadge("익명의 학도");
-      }
-      
-      // Reset quiz state
       state.quiz.currentIndex = 0;
       state.quiz.score = 0;
-      state.quiz.wrongAttempts = 0;
-      state.quiz.firstTryCorrectCount = 0;
-      
+      state.quiz.answered = false;
       renderQuizQuestion();
-      showScreen('quiz');
     }
 
     function renderQuizQuestion() {
       const qIndex = state.quiz.currentIndex;
-      const question = quizQuestions[qIndex];
+      const question = quizDatabase[qIndex];
       
-      // Progress indicators
-      document.getElementById("quiz-progress-text").textContent = `${qIndex + 1} / ${quizQuestions.length}`;
+      document.getElementById("quiz-progress-text").textContent = `${qIndex + 1} / ${quizDatabase.length}`;
       document.getElementById("quiz-score-text").textContent = state.quiz.score;
       
-      const percent = ((qIndex + 1) / quizQuestions.length) * 100;
+      const percent = ((qIndex) / quizDatabase.length) * 100;
       document.getElementById("quiz-progress-bar").style.width = `${percent}%`;
       
-      // Quote strings
-      document.getElementById("quiz-quote-ko").textContent = question.quoteKo;
-      document.getElementById("quiz-quote-en").textContent = question.quoteEn;
+      document.getElementById("quiz-question").textContent = question.question;
       
-      // Reset Hint Box
-      document.getElementById("quiz-hint-box").classList.add("hidden");
+      // Reset layout elements
+      document.getElementById("quiz-explanation-box").classList.add("hidden");
+      document.getElementById("quiz-next-btn").classList.add("hidden");
+      state.quiz.answered = false;
       
-      // Render multiple choices
+      // Draw choice buttons
       const choicesContainer = document.getElementById("quiz-choices");
       choicesContainer.innerHTML = '';
-      
-      // Track attempt counts for current question
-      state.quiz.wrongAttempts = 0;
       
       question.choices.forEach((choice, index) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "btn-press text-left p-4 rounded-lg bg-parchment hover:bg-white border border-parchment-dark hover:border-vintage-gold text-vintage-charcoal text-sm font-medium transition duration-300 shadow-sm flex items-center gap-3";
+        btn.className = "w-full text-left p-4 rounded-lg bg-cyber-card border border-cyber-border hover:border-cyber-glow/50 text-stone-300 hover:text-white transition duration-200 flex items-start gap-3";
         btn.onclick = () => selectQuizChoice(index, btn);
         
-        // Option index symbol (A, B, C, D)
-        const indicator = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][index];
-        btn.innerHTML = `<span class="font-serif font-bold text-vintage-gold text-base">${indicator}</span> <span>${choice}</span>`;
+        // index label
+        const prefix = ['A', 'B', 'C', 'D'][index];
+        btn.innerHTML = `<span class="font-mono font-bold text-cyber-glow">${prefix}</span> <span>${choice}</span>`;
         choicesContainer.appendChild(btn);
       });
     }
 
     function selectQuizChoice(selectedIndex, btnElement) {
-      const qIndex = state.quiz.currentIndex;
-      const question = quizQuestions[qIndex];
+      if (state.quiz.answered) return; // ignore multiple clicks
       
-      // Prevent clicking if correct answer is already found or modal is open
-      if (document.getElementById("quiz-modal").classList.contains("hidden") === false) return;
+      state.quiz.answered = true;
+      const qIndex = state.quiz.currentIndex;
+      const question = quizDatabase[qIndex];
+      
+      const choicesContainer = document.getElementById("quiz-choices");
+      const buttons = choicesContainer.getElementsByTagName("button");
+      
+      // Loop check
+      for (let i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true; // lock choices
+        if (i === question.answerIndex) {
+          // Highlight correct answer in green
+          buttons[i].className = "w-full text-left p-4 rounded-lg bg-emerald-950/40 border border-emerald-500 text-emerald-200 transition flex items-start gap-3";
+        }
+      }
       
       if (selectedIndex === question.answerIndex) {
-        // Correct Answer clicked!
-        btnElement.classList.remove("bg-parchment", "hover:bg-white");
-        btnElement.classList.add("bg-emerald-50", "border-emerald-600", "text-emerald-900");
-        
-        // If answered correctly on first try, increment firstTryCorrectCount and score
-        if (state.quiz.wrongAttempts === 0) {
-          state.quiz.score += 20; // 20 pts per question (total 100 pts)
-          state.quiz.firstTryCorrectCount++;
-        }
-        
-        // Highlight correct animation and pop explanation modal
-        setTimeout(() => {
-          showQuizExplanationModal(question);
-        }, 300);
+        state.quiz.score += 20; // 20 points per question
+        // Highlight chosen correct
+        btnElement.className = "w-full text-left p-4 rounded-lg bg-emerald-950/40 border-2 border-emerald-400 text-emerald-200 transition flex items-start gap-3";
       } else {
-        // Wrong Answer clicked!
-        state.quiz.wrongAttempts++;
-        
-        // Add shaking and visual error styles to the button
-        btnElement.classList.add("shake", "bg-rose-50", "border-rose-400", "text-rose-900");
-        btnElement.disabled = true; // disable this wrong button
-        
-        // Remove shake class after animation completes to allow replay if needed
-        setTimeout(() => {
-          btnElement.classList.remove("shake");
-        }, 400);
-        
-        // Show the hint box with a dynamic animation
-        const hintBox = document.getElementById("quiz-hint-box");
-        document.getElementById("quiz-hint-text").textContent = question.hint;
-        hintBox.classList.remove("hidden");
+        // Highlight chosen incorrect in orange/red
+        btnElement.className = "w-full text-left p-4 rounded-lg bg-rose-950/40 border border-rose-500 text-rose-300 transition flex items-start gap-3";
       }
-    }
-
-    function showQuizExplanationModal(question) {
-      document.getElementById("modal-answer-title").textContent = question.choices[question.answerIndex];
-      document.getElementById("modal-explanation").textContent = question.explanation;
       
-      const modal = document.getElementById("quiz-modal");
-      modal.classList.remove("hidden");
+      // Update progress score counter
+      document.getElementById("quiz-score-text").textContent = state.quiz.score;
+      
+      // Show Explanation Bubble
+      const expBox = document.getElementById("quiz-explanation-box");
+      document.getElementById("quiz-explanation-text").textContent = question.explanation;
+      expBox.classList.remove("hidden");
+      
+      // Show Next button
+      document.getElementById("quiz-next-btn").classList.remove("hidden");
     }
 
     function nextQuizQuestion() {
-      // Hide modal
-      document.getElementById("quiz-modal").classList.add("hidden");
-      
       state.quiz.currentIndex++;
-      if (state.quiz.currentIndex < quizQuestions.length) {
+      if (state.quiz.currentIndex < quizDatabase.length) {
         renderQuizQuestion();
       } else {
-        showFinalResults('quiz');
+        // Compute stars earned for quiz
+        const score = state.quiz.score;
+        let starAward = 0;
+        if (score === 100) starAward = 3;
+        else if (score >= 60) starAward = 2;
+        else if (score >= 20) starAward = 1;
+        
+        finishStage('stage3', starAward);
       }
     }
 
     /* ========================================== */
-    /*           MODE 2: STORY EXPLORATION        */
-    /* ========================================== */
-    
-    function startStoryMode() {
-      // Ensure nickname has a default if empty
-      const inputVal = document.getElementById("nickname-input").value.trim();
-      if (!inputVal) {
-        state.nickname = "익명의 학도";
-        document.getElementById("nickname-input").value = "익명의 학도";
-        updateUserBadge("익명의 학도");
-      }
-      
-      // Reset story state
-      state.story.currentSceneIndex = 0;
-      state.story.originalityScore = 100; // Starts at 100, drops on diverging choices
-      state.story.choicesMade = [];
-      
-      renderStoryScene();
-      showScreen('story');
-    }
-
-    function renderStoryScene() {
-      const sIndex = state.story.currentSceneIndex;
-      const scene = storyScenes[sIndex];
-      
-      // Text updates
-      document.getElementById("story-scene-title").textContent = scene.title;
-      document.getElementById("story-scene-desc").textContent = scene.desc;
-      document.getElementById("choice-a-text").textContent = scene.choiceA.desc;
-      document.getElementById("choice-b-text").textContent = scene.choiceB.desc;
-      
-      // Sync score update
-      document.getElementById("story-sync-text").textContent = state.story.originalityScore;
-      
-      // Progress line & dots
-      const linePercent = (sIndex / (storyScenes.length - 1)) * 100;
-      document.getElementById("story-progress-line").style.width = `${linePercent}%`;
-      
-      // Handle dot highlights
-      document.getElementById("story-dot-1").className = `absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border border-parchment-gold transition-colors duration-300 ${sIndex >= 1 ? 'bg-vintage-green' : 'bg-parchment-light'}`;
-      document.getElementById("story-dot-2").className = `absolute -top-1 right-0 w-3 h-3 rounded-full border border-parchment-gold transition-colors duration-300 ${sIndex >= 2 ? 'bg-vintage-green' : 'bg-parchment-light'}`;
-    }
-
-    function selectStoryChoice(choiceKey) {
-      const sIndex = state.story.currentSceneIndex;
-      const scene = storyScenes[sIndex];
-      
-      state.story.choicesMade.push(choiceKey);
-      
-      // Calculate new originality score
-      // We have 3 choices. If all A (original) => 100%. If any is B, it drops by 33% (or last choice brings to 0%)
-      const bCount = state.story.choicesMade.filter(c => c === 'B').length;
-      if (bCount === 0) {
-        state.story.originalityScore = 100;
-      } else if (bCount === 1) {
-        state.story.originalityScore = 66;
-      } else if (bCount === 2) {
-        state.story.originalityScore = 33;
-      } else {
-        state.story.originalityScore = 0;
-      }
-      
-      // Render choice feedback modal
-      const badge = document.getElementById("feedback-badge");
-      const outcomeText = document.getElementById("feedback-outcome");
-      const analysisText = document.getElementById("feedback-analysis");
-      
-      if (choiceKey === 'A') {
-        badge.textContent = "원작과 일치";
-        badge.className = "absolute -top-3 left-6 px-4 py-1.5 ribbon rounded text-xs font-bold font-serif uppercase tracking-widest";
-        outcomeText.textContent = scene.choiceA.outcome;
-        analysisText.textContent = scene.choiceA.analysis;
-      } else {
-        badge.textContent = "가상 시나리오";
-        badge.className = "absolute -top-3 left-6 px-4 py-1.5 rounded text-xs font-bold font-serif uppercase tracking-widest bg-vintage-gold text-vintage-charcoal border border-parchment-gold shadow";
-        outcomeText.textContent = scene.choiceB.outcome;
-        analysisText.textContent = scene.choiceB.analysis;
-      }
-      
-      document.getElementById("story-feedback-modal").classList.remove("hidden");
-    }
-
-    function nextStoryScene() {
-      // Hide feedback modal
-      document.getElementById("story-feedback-modal").classList.add("hidden");
-      
-      state.story.currentSceneIndex++;
-      if (state.story.currentSceneIndex < storyScenes.length) {
-        renderStoryScene();
-      } else {
-        showFinalResults('story');
-      }
-    }
-
-    /* ========================================== */
-    /*               RESULT & CARD DRAFT          */
+    /*           REPORT & FINAL COMPILATION       */
     /* ========================================== */
     
-    function showFinalResults(mode) {
-      // Load and show scores
-      const finalScore = state.quiz.firstTryCorrectCount * 20; // max 100
-      const finalSync = state.story.originalityScore; // max 100
+    function finishStage(stageKey, starCount) {
+      // Save stars
+      state.stars[stageKey] = starCount;
+      localStorage.setItem("fluid_quest_stars", JSON.stringify(state.stars));
+      updateHeaderStars();
       
-      document.getElementById("result-quiz-score").textContent = state.quiz.firstTryCorrectCount;
-      document.getElementById("result-story-sync").textContent = finalSync;
+      // Check if all stages are finished to show final certificate, else back to lobby
+      if (state.stars.stage1 > 0 && state.stars.stage2 > 0 && state.stars.stage3 > 0) {
+        showFinalReport();
+      } else {
+        switchView('lobby');
+      }
+    }
+
+    function showFinalReport() {
+      // Populate results view DOM
+      document.getElementById("res-s1-stars").textContent = '★'.repeat(state.stars.stage1) + '☆'.repeat(3 - state.stars.stage1);
+      document.getElementById("res-s2-stars").textContent = '★'.repeat(state.stars.stage2) + '☆'.repeat(3 - state.stars.stage2);
+      document.getElementById("res-quiz-score").textContent = state.quiz.score;
       
-      // Calculate Title and Description based on results
-      let title = "문학 입문자";
-      let desc = "셰익스피어의 세계에 이제 막 발을 들여놓으셨습니다. 비극과 희극의 매력적인 바다를 향한 여정은 이제 시작입니다!";
+      const totalScore = state.stars.stage1 + state.stars.stage2 + (state.quiz.score / 20); // total 3+3+5 = 11 pts
       
-      // If quiz was not played, assume 0 for evaluation, and vice-versa
-      const playedQuiz = (mode === 'quiz' || state.quiz.currentIndex > 0);
-      const playedStory = (mode === 'story' || state.story.currentSceneIndex > 0);
+      let title = "유체 입문자 (Fluid Novice)";
+      let desc = "유체역학의 기초적인 수치와 연속 법칙을 이제 막 인지하기 시작하셨습니다. 정체된 관 속과 장애물의 물리 규칙을 더욱 반복해서 수련해 보세요.";
       
-      const quizCorrects = state.quiz.firstTryCorrectCount;
-      
-      if (playedQuiz && playedStory) {
-        if (quizCorrects === 5 && finalSync === 100) {
-          title = "셰익스피어의 수제자";
-          desc = "당신은 희곡의 거장과 혼연일체되었습니다. 엘리자베스조 시대에 태어났다면 셰익스피어의 강력한 라이벌이 되었을 것입니다!";
-        } else if (quizCorrects >= 4 || finalSync >= 66) {
-          title = "엘리자베스조 극작가";
-          desc = "셰익스피어 문학의 뼈대를 아주 잘 이해하고 계십니다. 글로써 대중의 마음을 움직일 준비가 된 유능한 극작가입니다.";
-        } else if (quizCorrects >= 2 || finalSync >= 33) {
-          title = "시적 상상가";
-          desc = "정해진 틀에 얽매이지 않고 자유로운 문학적 상상을 즐기시는군요. 클래식을 한 걸음 더 깊게 탐색해 보시기 바랍니다.";
-        }
-      } else if (mode === 'quiz') {
-        if (quizCorrects === 5) {
-          title = "학식 높은 필사자";
-          desc = "명대사와 작품을 막힘없이 꿰뚫는 고도의 지식인입니다! 텍스트 이면에 숨은 역사와 의도를 명확히 파악하셨습니다.";
-        } else if (quizCorrects >= 3) {
-          title = "문학 비평가";
-          desc = "상당한 셰익스피어 지식을 보유하고 계시는군요. 대사의 미적, 시대적 뉘앙스를 탁월하게 읽어냅니다.";
-        } else {
-          title = "문학 입문자";
-          desc = "고전의 문법은 조금 낯설 수 있습니다. 셰익스피어 퀘스트와 함께 다시 문학의 숲을 거닐어 보세요.";
-        }
-      } else { // mode === 'story'
-        if (finalSync === 100) {
-          title = "정통 희곡 보존가";
-          desc = "셰익스피어의 원작 플롯과 문학적 의도를 온전히 이해하고 따랐습니다. 비극적 결말에서 오는 정화의 깊이를 아시는군요.";
-        } else if (finalSync >= 66) {
-          title = "입체적 연출가";
-          desc = "원작의 엄숙함 속에 가끔 대안적인 드라마틱함을 추구하는 유연성을 가졌습니다. 좋은 각색 작가 스타일입니다.";
-        } else {
-          title = "아방가르드 혁신가";
-          desc = "원작의 무거운 비극 대신 새로운 전개를 탐구하길 즐기는 해방적인 성향입니다! 전통을 무너뜨려 새로움을 만듭니다.";
-        }
+      if (totalScore >= 10) {
+        title = "나비에-스토크스 마스터 (Navier-Stokes Master)";
+        desc = "최고 수준의 유동 설계 지식과 수치 튜닝 능력을 증명했습니다. 비선형 유체 편미분 방정식의 물리적 의미를 완벽하게 통찰하고 계십니다!";
+      } else if (totalScore >= 7) {
+        title = "베르누이의 후예 (Bernoulli's Heir)";
+        desc = "유체의 에너지 보존 법칙과 유동 상태 변천(Re 수)에 대한 뛰어난 전공 지식을 지니고 있습니다. 유체 설계 전문가의 자질이 충분합니다.";
+      } else if (totalScore >= 4) {
+        title = "레이놀즈의 조수 (Reynolds' Assistant)";
+        desc = "점성 및 난류 유동 패턴의 경계를 구분하고 목표 유속을 인가할 수 있는 준수한 학업 능력을 습득했습니다.";
       }
       
-      document.getElementById("result-title").textContent = title;
-      document.getElementById("result-title-desc").textContent = desc;
+      document.getElementById("res-title-text").textContent = title;
+      document.getElementById("res-title-desc").textContent = desc;
       
-      // Draw Today's Quote Card
-      drawNewQuote();
-      
-      // Navigate to Result Screen
-      showScreen('result');
+      switchView('result');
     }
 
-    let lastQuoteIndex = -1;
-    function drawNewQuote() {
-      // Pick a random quote distinct from the last one to make it feel responsive
-      let index = Math.floor(Math.random() * cardQuotes.length);
-      while (index === lastQuoteIndex && cardQuotes.length > 1) {
-        index = Math.floor(Math.random() * cardQuotes.length);
-      }
-      lastQuoteIndex = index;
-      const quote = cardQuotes[index];
-      
-      // Update Polaroid DOM
-      document.getElementById("card-quote-ko").textContent = `"${quote.quoteKo}"`;
-      document.getElementById("card-quote-en").textContent = `"${quote.quoteEn}"`;
-      document.getElementById("card-quote-source").textContent = quote.source;
-      
-      // Update Card Badge Number dynamically
-      const cardNum = String(index + 1).padStart(2, '0');
-      document.querySelector("#polaroid-card .text-\\[10px\\]").textContent = `card #${cardNum}`;
-      
-      // Tiny animation trigger
-      const card = document.getElementById("polaroid-card");
-      card.style.transform = "scale(0.95) rotate(-1deg)";
-      setTimeout(() => {
-        card.style.transform = "scale(1) rotate(1deg)";
-      }, 150);
-    }
-
-    function copyQuoteCard() {
-      const ko = document.getElementById("card-quote-ko").textContent;
-      const en = document.getElementById("card-quote-en").textContent;
-      const src = document.getElementById("card-quote-source").textContent;
-      
-      const fullText = `${ko}\n${en}\n- 셰익스피어, ${src}\n[셰익스피어 퀘스트에서 오늘의 명대사를 확인해 보세요!]`;
-      
-      navigator.clipboard.writeText(fullText).then(() => {
-        showToast("📋 대사 텍스트가 클립보드에 복사되었습니다!");
-      }).catch(err => {
-        showToast("❌ 복사에 실패했습니다. 직접 복사해 주세요.");
-      });
-    }
-
-    function restartGame() {
-      // If they previously played quiz, start quiz. Else start story. Or just head to home.
-      // Better to go home to let them choose again or start directly
-      goHome();
-    }
-
-    /* ========================================== */
-    /*                 UTILS / UI                 */
-    /* ========================================== */
-    
-    function showToast(message, icon = "✨") {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-icon").textContent = icon;
-      document.getElementById("toast-message").textContent = message;
-      
-      // Slide up and fade in
-      toast.classList.remove("translate-y-20", "opacity-0");
-      toast.classList.add("translate-y-0", "opacity-100");
-      
-      // Dismiss after 2.5s
-      setTimeout(() => {
-        toast.classList.remove("translate-y-0", "opacity-100");
-        toast.classList.add("translate-y-20", "opacity-0");
-      }, 2500);
+    function restartLobby() {
+      // Clear game progress
+      state.stars = { stage1: 0, stage2: 0, stage3: 0 };
+      localStorage.removeItem("fluid_quest_stars");
+      updateHeaderStars();
+      switchView('lobby');
     }
   </script>
 </body>
