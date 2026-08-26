@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>유체역학 랩 (Fluid Quest)</title>
+  
+  <!-- Google Fonts: Inter & Fira Code (High-tech monospace look) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Custom Colors Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              bg: '#050B1A',          // Deepest dark navy
+              card: '#0D162D',        // Dark slate navy
+              border: '#1E2D5A',      // Semi-bright navy border
+              glow: '#00F0FF',        // Electric Cyan
+              orange: '#FF5B00',      // Neon Orange
+              text: '#E2E8F0',        // Soft gray text
+              grid: '#112240',        // Control panel grid color
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['Fira Code', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #050B1A;
+      color: #E2E8F0;
+    }
+    
+    /* Cyber grid pattern overlay */
+    .bg-grid {
+      background-image: linear-gradient(to right, rgba(17, 34, 64, 0.4) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(17, 34, 64, 0.4) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Glow classes */
+    .glow-cyan {
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+    }
+    .glow-orange {
+      box-shadow: 0 0 15px rgba(255, 91, 0, 0.25);
+      text-shadow: 0 0 8px rgba(255, 91, 0, 0.6);
+    }
+    
+    /* Customized ranges/sliders for control board look */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1E2D5A;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #00F0FF;
+      cursor: pointer;
+      box-shadow: 0 0 10px #00F0FF;
+      transition: background 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #E0F7FA;
+    }
+
+    /* CSS animations */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-cyber-bg bg-grid flex flex-col justify-between overflow-x-hidden selection:bg-cyber-glow selection:text-cyber-bg">
+
+  <!-- Header Section -->
+  <header class="border-b border-cyber-border bg-cyber-card/90 backdrop-blur-md py-4 px-6 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl text-cyber-glow animate-pulse">🌀</span>
+        <h1 onclick="confirmGoLobby(event)" class="font-mono text-lg md:text-xl font-bold tracking-wider cursor-pointer hover:text-cyber-glow transition duration-300">
+          FLUID QUEST <span class="text-xs text-stone-500 font-sans font-normal">v1.2.0</span>
+        </h1>
+      </div>
+      <!-- Overall Badge -->
+      <div class="flex items-center gap-4 text-xs font-mono">
+        <span class="text-stone-400">STATUS: <span class="text-cyber-glow font-bold">ONLINE</span></span>
+        <div class="h-4 w-px bg-cyber-border"></div>
+        <span class="text-stone-400">TOTAL STARS: <span id="header-stars" class="text-cyber-orange font-bold">★ 0</span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="flex-grow max-w-5xl w-full mx-auto p-4 md:p-6 flex items-center justify-center">
+    <div id="view-container" class="w-full">
+      
+      <!-- ==================== VIEW 1: LOBBY ==================== -->
+      <div id="view-lobby" class="fade-in space-y-6">
+        <!-- Banner Card -->
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-6 md:p-10 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-cyber-glow/5 filter blur-2xl"></div>
+          <div class="absolute -left-10 -top-10 w-44 h-44 rounded-full bg-cyber-orange/5 filter blur-2xl"></div>
+          
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 bg-cyber-border text-cyber-glow text-xs font-mono rounded-full mb-4 border border-cyber-glow/20">
+              Interactive Fluid Physics Laboratory
+            </span>
+            <h2 class="text-2xl md:text-4xl font-mono font-bold tracking-tight mb-4">
+              유체역학 랩: 수식 너머의 물리를 마주하다
+            </h2>
+            <p class="text-sm md:text-base text-stone-400 leading-relaxed">
+              복잡하고 따분한 수식 계산기에서 잠시 벗어나 보세요. 유속, 지름, 점성을 조절하며 가상의 파이프라인과 장애물 주위의 입자 흐름을 직관적으로 시각화하고 미션을 완수하여 대학 유체역학 핵심 개념들을 완성합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Stage Selection Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Stage 1 Card -->
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 hover:border-cyber-glow/50 transition duration-300 flex flex-col justify-between relative group">
+            <span class="absolute top-4 right-4 text-xs font-mono text-stone-500">STAGE 01</span>
+            <div>
+              <div class="text-3xl mb-3">🚰</div>
+              <h3 class="font-mono text-lg font-bold text-cyber-text group-hover:text-cyber-glow transition mb-2">
+                베르누이 & 연속 방정식
+              </h3>
+              <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                파이프의 중간 지름을 축소하여 속도를 가속시키고, 이로 인해 압력이 감소하는 베르누이 효과(Venturi)를 입자 유동으로 확인합니다.
+              </p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-cyber-border flex justify-between items-center">
+              <span id="lobby-stars-s1" class="text-xs text-cyber-orange font-mono">★ 미도전</span>
+              <button onclick="switchView('stage1')" class="px-4 py-2 bg-cyber-border hover:bg-cyber-glow text-cyber-text hover:text-cyber-bg font-mono text-xs font-bold rounded transition">
+                실습 개시 ➔
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage 2 Card -->
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 hover:border-cyber-glow/50 transition duration-300 flex flex-col justify-between relative group">
+            <span class="absolute top-4 right-4 text-xs font-mono text-stone-500">STAGE 02</span>
+            <div>
+              <div class="text-3xl mb-3">🌊</div>
+              <h3 class="font-mono text-lg font-bold text-cyber-text group-hover:text-cyber-glow transition mb-2">
+                점성과 레이놀즈 수
+              </h3>
+              <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                유속과 점성을 튜닝하여 레이놀즈 수를 변화시킵니다. 원형 기둥 장애물 배후에서 흐름이 층류에서 카르만 와류, 그리고 난류로 급변하는 패턴을 목격합니다.
+              </p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-cyber-border flex justify-between items-center">
+              <span id="lobby-stars-s2" class="text-xs text-cyber-orange font-mono">★ 미도전</span>
+              <button onclick="switchView('stage2')" class="px-4 py-2 bg-cyber-border hover:bg-cyber-glow text-cyber-text hover:text-cyber-bg font-mono text-xs font-bold rounded transition">
+                실습 개시 ➔
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage 3 Card -->
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 hover:border-cyber-glow/50 transition duration-300 flex flex-col justify-between relative group">
+            <span class="absolute top-4 right-4 text-xs font-mono text-stone-500">STAGE 03</span>
+            <div>
+              <div class="text-3xl mb-3">🧠</div>
+              <h3 class="font-mono text-lg font-bold text-cyber-text group-hover:text-cyber-glow transition mb-2">
+                3분 스피드 학력 퀴즈
+              </h3>
+              <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                점성계수 차원, 연속체 가정, 비압축성 유체 성질 등 전공 시험에 단골 출제되는 개념적인 유체 질문 5개에 도전하여 학식을 검증합니다.
+              </p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-cyber-border flex justify-between items-center">
+              <span id="lobby-stars-s3" class="text-xs text-cyber-orange font-mono">★ 미도전</span>
+              <button onclick="switchView('quiz')" class="px-4 py-2 bg-cyber-border hover:bg-cyber-glow text-cyber-text hover:text-cyber-bg font-mono text-xs font-bold rounded transition">
+                평가 시작 ➔
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 2: STAGE 1 (BERNOULLI) ==================== -->
+      <div id="view-stage1" class="fade-in hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Control and Mission panel -->
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 flex flex-col justify-between lg:col-span-1">
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-mono text-cyber-glow">CONTROL PANEL</span>
+              <h3 class="text-xl font-mono font-bold text-cyber-text">베르누이 관 실습</h3>
+            </div>
+            
+            <!-- Mission box -->
+            <div class="bg-cyber-bg border border-cyber-border p-4 rounded-lg">
+              <span class="text-[10px] font-mono text-cyber-orange block mb-1">CURRENT MISSION</span>
+              <p class="text-xs text-stone-300 font-semibold mb-2">
+                수로의 스로트(목 부분) 가압 수치를 <span class="text-cyber-orange font-mono">20.0 kPa (오차범위 ±1.5)</span>로 조율하고 2초간 안정시키십시오.
+              </p>
+              <div class="flex justify-between text-[10px] text-stone-500 font-mono mt-3">
+                <span>지름 축소 필요</span>
+                <span>시간 충족도: <span id="s1-timer-text" class="text-cyber-glow font-bold">0%</span></span>
+              </div>
+              <div class="w-full bg-cyber-border h-1.5 rounded-full overflow-hidden mt-1">
+                <div id="s1-progress-bar" class="bg-cyber-glow h-full w-0 transition-all duration-100"></div>
+              </div>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>목 부분 반경 (R₂)</span>
+                  <span class="text-cyber-glow font-bold"><span id="s1-d2-val">60</span> px</span>
+                </div>
+                <input type="range" id="s1-d2-slider" min="20" max="60" value="60" class="w-full">
+              </div>
+              
+              <div>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>유입 속도 (v₁)</span>
+                  <span class="text-stone-300">2.0 m/s (고정)</span>
+                </div>
+                <input type="range" min="2.0" max="2.0" value="2.0" class="w-full opacity-40 cursor-not-allowed" disabled>
+              </div>
+            </div>
+
+            <!-- Theory card -->
+            <div class="border-t border-cyber-border/40 pt-4">
+              <span class="text-[10px] font-mono text-cyber-glow block mb-2">THEORY FORMULA</span>
+              <div class="bg-cyber-bg p-3 rounded font-mono text-[10px] text-stone-400 leading-relaxed border border-cyber-border">
+                <span class="text-cyber-glow font-bold">1. 연속 방정식:</span><br>
+                &nbsp;&nbsp;A₁v₁ = A₂v₂ = const<br>
+                <span class="text-cyber-orange font-bold">2. 베르누이 방정식:</span><br>
+                &nbsp;&nbsp;P₁ + ½ρv₁² = P₂ + ½ρv₂² = const<br>
+                <span class="text-stone-300 font-semibold">* 유동 면적이 축소(A₂↓)되면 속도가 증가(v₂↑)하고 정압이 저하(P₂↓)합니다.</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="confirmGoLobby(event)" class="mt-6 w-full py-2.5 bg-cyber-bg border border-cyber-border hover:border-cyber-glow text-stone-400 hover:text-cyber-glow font-mono text-xs rounded transition">
+            ◀ 메인 로비로 복귀
+          </button>
+        </div>
+
+        <!-- Right: Simulator Display -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-4 flex flex-col justify-between flex-grow">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs font-mono text-stone-500">REALTIME FLOW ENGINE VISUALIZER</span>
+              <span class="text-xs bg-[#FF5B00]/10 text-cyber-orange border border-cyber-orange/20 px-2 py-0.5 rounded font-mono">ρ = 1000 kg/m³</span>
+            </div>
+            
+            <!-- Canvas container -->
+            <div class="relative w-full bg-cyber-bg rounded-lg border border-cyber-border overflow-hidden flex items-center justify-center" style="min-height: 350px;">
+              <canvas id="canvas-stage1" width="640" height="320" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Digital Readouts -->
+            <div class="grid grid-cols-3 gap-3 mt-4">
+              <!-- Point 1 (Inlet) -->
+              <div class="bg-cyber-bg border border-cyber-border p-3 rounded-lg text-center">
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">유입 구간 (Inlet)</span>
+                <div class="font-mono text-sm font-semibold text-cyber-glow"><span id="s1-v1-read">2.0</span> m/s</div>
+                <div class="font-mono text-xs text-cyber-orange font-bold"><span id="s1-p1-read">50.0</span> kPa</div>
+              </div>
+              
+              <!-- Point 2 (Throat) -->
+              <div class="bg-cyber-bg border border-cyber-glow/30 p-3 rounded-lg text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-0.5 bg-cyber-glow"></div>
+                <span class="text-[9px] font-mono text-cyber-glow uppercase block mb-1">경계 구간 (Throat)</span>
+                <div class="font-mono text-sm font-semibold text-cyber-glow"><span id="s1-v2-read">2.0</span> m/s</div>
+                <div class="font-mono text-xs text-cyber-orange font-bold"><span id="s1-p2-read">50.0</span> kPa</div>
+              </div>
+              
+              <!-- Point 3 (Outlet) -->
+              <div class="bg-cyber-bg border border-cyber-border p-3 rounded-lg text-center">
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">유출 구간 (Outlet)</span>
+                <div class="font-mono text-sm font-semibold text-cyber-glow"><span id="s1-v3-read">2.0</span> m/s</div>
+                <div class="font-mono text-xs text-cyber-orange font-bold"><span id="s1-p3-read">50.0</span> kPa</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Modal (Stage 1) -->
+        <div id="modal-success-s1" class="fixed inset-0 bg-cyber-bg/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div class="bg-cyber-card border-2 border-cyber-glow rounded-xl p-6 md:p-8 max-w-lg w-full pop-in relative shadow-2xl">
+            <span class="absolute top-3 right-3 text-sm text-cyber-glow font-mono">SUCCESS</span>
+            <div class="text-center mb-6">
+              <span class="inline-block w-12 h-12 rounded-full bg-cyber-glow/10 border border-cyber-glow text-cyber-glow text-3xl leading-10 mx-auto mb-2 text-center">✓</span>
+              <h3 class="font-mono text-xl md:text-2xl font-bold text-cyber-glow">미션 컴플리트!</h3>
+              <p class="text-xs text-stone-400 font-mono mt-1">획득 점수: 별 ★★★</p>
+            </div>
+            
+            <div class="border-t border-b border-cyber-border py-4 my-4 max-h-[50vh] overflow-y-auto pr-1">
+              <p class="text-xs font-mono text-cyber-orange mb-1">공학적 맥락 해설</p>
+              <h4 class="text-sm font-bold text-cyber-text mb-2">벤투리 효과(Venturi Effect)와 항공 역학</h4>
+              <p class="text-xs text-stone-300 leading-relaxed whitespace-pre-line">
+                단면이 축소됨에 따라 유체의 유속이 급증하게 되며, 이에 비례해 유체가 가진 정압(Static Pressure) 에너지가 운동 에너지로 변환되어 강하합니다.
+                
+                이 원리는 배관의 유량을 측정하는 **벤투리 미터(Venturi Meter)**에 적용됩니다. 또한 비행기 날개(Airfoil)의 위쪽 곡면 흐름이 빨라져 저압이 발생하고 아래쪽의 고압으로 인해 부유하는 **비행기 양력(Lift)**을 만들어내는 근간 원리와 동일합니다.
+              </p>
+            </div>
+            
+            <button onclick="finishStage('stage1', 3)" class="w-full py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+              로비로 돌아가기
+            </button>
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- ==================== VIEW 3: STAGE 2 (REYNOLDS) ==================== -->
+      <div id="view-stage2" class="fade-in hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: controls and mission panel -->
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 flex flex-col justify-between lg:col-span-1">
+          <div class="space-y-5">
+            <div>
+              <span class="text-xs font-mono text-cyber-glow">CONTROL PANEL</span>
+              <h3 class="text-xl font-mono font-bold text-cyber-text">레이놀즈와 유동 실습</h3>
+            </div>
+            
+            <!-- Mission box -->
+            <div class="bg-cyber-bg border border-cyber-border p-4 rounded-lg">
+              <span class="text-[10px] font-mono text-cyber-orange block mb-1">CURRENT MISSION</span>
+              <p class="text-xs text-stone-300 font-semibold mb-2">
+                유속과 점성을 적절히 배합하여 장애물 뒷부분에 교번하는 물결 형태의 <span class="text-cyber-glow font-bold font-mono">카르만 와류 (Re 1000 ~ 3000 미만)</span>를 발생시키고 2초간 동결 유지하십시오.
+              </p>
+              <div class="flex justify-between text-[10px] text-stone-500 font-mono mt-3">
+                <span>와류 유지 필요</span>
+                <span>시간 충족도: <span id="s2-timer-text" class="text-cyber-glow font-bold">0%</span></span>
+              </div>
+              <div class="w-full bg-cyber-border h-1.5 rounded-full overflow-hidden mt-1">
+                <div id="s2-progress-bar" class="bg-cyber-glow h-full w-0 transition-all duration-100"></div>
+              </div>
+            </div>
+
+            <!-- Parameters sliders -->
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>유입 유속 (v)</span>
+                  <span class="text-cyber-glow font-bold"><span id="s2-v-val">1.0</span> m/s</span>
+                </div>
+                <input type="range" id="s2-v-slider" min="0.1" max="2.0" step="0.05" value="1.0" class="w-full">
+              </div>
+              
+              <div>
+                <div class="flex justify-between items-center text-xs font-mono text-stone-400 mb-1">
+                  <span>유체 점성계수 (μ)</span>
+                  <span class="text-cyber-glow font-bold"><span id="s2-mu-val">0.030</span> Pa·s</span>
+                </div>
+                <input type="range" id="s2-mu-slider" min="0.001" max="0.050" step="0.001" value="0.030" class="w-full">
+              </div>
+            </div>
+
+            <!-- Theory card -->
+            <div class="border-t border-cyber-border/40 pt-4">
+              <span class="text-[10px] font-mono text-cyber-glow block mb-2">THEORY FORMULA</span>
+              <div class="bg-cyber-bg p-3 rounded font-mono text-[10px] text-stone-400 leading-relaxed border border-cyber-border">
+                <span class="text-cyber-glow font-bold">레이놀즈 수 (Reynolds Number):</span><br>
+                &nbsp;&nbsp;Re = (ρ v D) / μ<br>
+                <span class="text-stone-300 font-semibold">* Re &lt; 1000 : 층류 (Laminar Flow)<br>
+                * 1000 ≤ Re &lt; 3000 : 와류 가동<br>
+                * Re ≥ 3000 : 난류 (Turbulent Flow)</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="confirmGoLobby(event)" class="mt-6 w-full py-2.5 bg-cyber-bg border border-cyber-border hover:border-cyber-glow text-stone-400 hover:text-cyber-glow font-mono text-xs rounded transition">
+            ◀ 메인 로비로 복귀
+          </button>
+        </div>
+
+        <!-- Right: Simulator Display -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+          <div class="bg-cyber-card border border-cyber-border rounded-xl p-4 flex flex-col justify-between flex-grow">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs font-mono text-stone-500">FLOW REGIME SIMULATOR (CYLINDER D = 0.06m)</span>
+              <span class="text-xs bg-[#FF5B00]/10 text-cyber-orange border border-cyber-orange/20 px-2 py-0.5 rounded font-mono font-bold">
+                유동 상태: <span id="flow-state-indicator" class="text-cyber-glow">층류 유동</span>
+              </span>
+            </div>
+            
+            <!-- Canvas container -->
+            <div class="relative w-full bg-cyber-bg rounded-lg border border-cyber-border overflow-hidden flex items-center justify-center" style="min-height: 350px;">
+              <canvas id="canvas-stage2" width="640" height="320" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Digital Readouts -->
+            <div class="grid grid-cols-2 gap-4 mt-4">
+              <!-- Re value box -->
+              <div class="bg-cyber-bg border border-cyber-glow/30 p-3 rounded-lg text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-0.5 bg-cyber-glow"></div>
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">실시간 레이놀즈 수 (Re)</span>
+                <div class="font-mono text-lg font-bold text-cyber-glow" id="s2-re-read">2000</div>
+              </div>
+              
+              <!-- Viscous vs Inertial -->
+              <div class="bg-cyber-bg border border-cyber-border p-3 rounded-lg text-center">
+                <span class="text-[9px] font-mono text-stone-500 uppercase block mb-1">주요 유체 지배력</span>
+                <div class="font-mono text-sm font-semibold text-cyber-text" id="s2-dominance-read">점성력 우세 (층류)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Modal (Stage 2) -->
+        <div id="modal-success-s2" class="fixed inset-0 bg-cyber-bg/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div class="bg-cyber-card border-2 border-cyber-glow rounded-xl p-6 md:p-8 max-w-lg w-full pop-in relative shadow-2xl">
+            <span class="absolute top-3 right-3 text-sm text-cyber-glow font-mono">SUCCESS</span>
+            <div class="text-center mb-6">
+              <span class="inline-block w-12 h-12 rounded-full bg-cyber-glow/10 border border-cyber-glow text-cyber-glow text-3xl leading-10 mx-auto mb-2 text-center">✓</span>
+              <h3 class="font-mono text-xl md:text-2xl font-bold text-cyber-glow">미션 컴플리트!</h3>
+              <p class="text-xs text-stone-400 font-mono mt-1">획득 점수: 별 ★★★</p>
+            </div>
+            
+            <div class="border-t border-b border-cyber-border py-4 my-4 max-h-[50vh] overflow-y-auto pr-1">
+              <p class="text-xs font-mono text-cyber-orange mb-1">공학적 맥락 해설</p>
+              <h4 class="text-sm font-bold text-cyber-text mb-2">카르만 와열(Karman Vortex Street)과 공진 현상</h4>
+              <p class="text-xs text-stone-300 leading-relaxed whitespace-pre-line">
+                점성 지배적인 안정된 층류에서 난류로 전이하는 중간 레이놀즈 수 영역에서 발생하며, 실린더 양단에서 교대로 소용돌이가 방출되는 독특한 패턴을 보여줍니다.
+                
+                이 교번 유동은 주변 구조물에 대칭적이지 않은 맥동 횡력을 가하게 되며, 구조물의 고유 진동수와 일치할 경우 파괴적인 **공진(Resonance)**을 발생시킵니다. 1940년 **타코마 네로우 해협 현수교 붕괴 사건**이나 송전선이 바람에 흔들리며 윙윙거리는 소리 등이 이 카르만 와열의 대표적인 물리 현상입니다.
+              </p>
+            </div>
+            
+            <button onclick="finishStage('stage2', 3)" class="w-full py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+              로비로 돌아가기
+            </button>
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- ==================== VIEW 4: STAGE 3 (QUIZ) ==================== -->
+      <div id="view-quiz" class="fade-in hidden max-w-xl mx-auto">
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-5 md:p-8">
+          <!-- Quiz Top Meta -->
+          <div class="flex justify-between items-center border-b border-cyber-border pb-3 mb-6 text-xs md:text-sm">
+            <span class="font-mono text-stone-400">
+              🧠 유체 개념 평가: <span id="quiz-progress-text" class="text-cyber-glow font-bold">1 / 5</span>
+            </span>
+            <span class="font-mono text-cyber-orange font-semibold">
+              평가 점수: <span id="quiz-score-text">0</span> 점
+            </span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-cyber-border h-1 rounded-full overflow-hidden mb-6">
+            <div id="quiz-progress-bar" class="bg-cyber-glow h-full w-0 transition-all duration-300"></div>
+          </div>
+
+          <!-- Question Display -->
+          <div class="text-center mb-6">
+            <span class="inline-block px-3 py-1 bg-cyber-border text-cyber-glow text-[10px] font-mono rounded-full mb-3 uppercase tracking-wider">
+              FLUID CONCEPT EVALUATION
+            </span>
+            <h3 id="quiz-question" class="text-base md:text-lg font-mono font-bold text-cyber-text leading-relaxed">
+              여기에 유체역학 개념 질문 텍스트가 표시됩니다.
+            </h3>
+          </div>
+
+          <!-- Multiple Choices Grid -->
+          <div id="quiz-choices" class="space-y-3 mb-6">
+            <!-- Dynamic choice buttons -->
+          </div>
+
+          <!-- Explanation Bubble (hidden by default) -->
+          <div id="quiz-explanation-box" class="hidden border border-cyber-border bg-cyber-bg rounded-lg p-4 text-xs md:text-sm text-stone-300 mb-6 flex items-start gap-2 shadow-inner">
+            <span class="text-lg">💡</span>
+            <div>
+              <span class="font-bold text-cyber-glow block mb-1">물리적 해설</span>
+              <span id="quiz-explanation-text">틀린 문제나 맞힌 문제에 대한 상세 전공 지식 설명이 들어갑니다.</span>
+            </div>
+          </div>
+
+          <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden w-full py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+            다음 문항으로 ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 5: RESULT ==================== -->
+      <div id="view-result" class="fade-in hidden max-w-xl mx-auto">
+        <div class="bg-cyber-card border border-cyber-border rounded-xl p-6 md:p-10 text-center relative overflow-hidden">
+          <div class="absolute -right-20 -top-20 w-44 h-44 rounded-full bg-cyber-orange/10 filter blur-2xl"></div>
+          
+          <span class="inline-block px-4 py-1.5 bg-cyber-orange/10 text-cyber-orange border border-cyber-orange/30 rounded text-xs font-mono font-bold tracking-widest mb-6">
+            RESEARCH REPORT
+          </span>
+
+          <h2 class="text-2xl md:text-3xl font-mono font-bold text-cyber-text mb-2">
+            유동 제어 실습 수료증
+          </h2>
+          <p class="text-xs text-stone-500 font-mono mb-8">
+            FLUID MECHANICS ACADEMIC RECORD
+          </p>
+
+          <!-- Report list -->
+          <div class="bg-cyber-bg border border-cyber-border rounded-lg p-5 mb-8 text-left space-y-4 max-w-md mx-auto">
+            <div class="flex justify-between items-center border-b border-cyber-border pb-2 text-sm font-mono">
+              <span class="text-stone-400">스테이지 1 등급</span>
+              <span class="text-cyber-glow font-bold" id="res-s1-stars">★★★</span>
+            </div>
+            
+            <div class="flex justify-between items-center border-b border-cyber-border pb-2 text-sm font-mono">
+              <span class="text-stone-400">스테이지 2 등급</span>
+              <span class="text-cyber-glow font-bold" id="res-s2-stars">★★★</span>
+            </div>
+
+            <div class="flex justify-between items-center border-b border-cyber-border pb-2 text-sm font-mono">
+              <span class="text-stone-400">학력 평가 스코어</span>
+              <span class="text-cyber-orange font-bold"><span id="res-quiz-score">100</span> 점</span>
+            </div>
+
+            <div class="pt-2 text-center">
+              <span class="text-[10px] font-mono text-stone-500 uppercase tracking-widest block mb-1">종합 칭호</span>
+              <h3 class="text-2xl font-mono font-extrabold text-cyber-glow glow-cyan" id="res-title-text">
+                나비에-스토크스 마스터
+              </h3>
+              <p class="text-xs text-stone-400 leading-relaxed font-sans mt-2" id="res-title-desc">
+                종합 칭호에 대한 설명이 들어갑니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
+            <button onclick="restartLobby()" class="flex-1 py-3 bg-cyber-glow hover:bg-[#E0F7FA] text-cyber-bg font-mono font-bold rounded transition">
+              처음으로 돌아가기
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="border-t border-cyber-border py-4 bg-cyber-card/50 text-center text-xs text-stone-600 font-mono">
+    © 2026 Fluid Quest Laboratory. Designed for Fluid Dynamics Learners.
+  </footer>
+
+  <!-- ========================================== -->
+  <!--               JAVASCRIPT CODE              -->
+  <!-- ========================================== -->
+  <script>
+    /* ========================================== */
+    /*             GLOBAL STATE                   */
+    /* ========================================== */
+    
+    let state = {
+      stars: {
+        stage1: 0,
+        stage2: 0,
+        stage3: 0
+      },
+      currentView: 'lobby',
+      
+      // Stage 1 variables
+      stage1: {
+        d2: 60,                // throat radius (adjustable 20 ~ 60)
+        v1: 2.0,               // inlet velocity (fixed)
+        targetReachedTime: 0,  // ms when target condition is met
+        isSolved: false
+      },
+      
+      // Stage 2 variables
+      stage2: {
+        velocity: 1.0,         // adjustable 0.1 ~ 2.0
+        viscosity: 0.03,       // adjustable 0.001 ~ 0.05
+        targetReachedTime: 0,  // ms when target condition is met
+        isSolved: false,
+        vortices: [],
+        vortexTimer: 0
+      },
+      
+      // Stage 3 Quiz variables
+      quiz: {
+        currentIndex: 0,
+        score: 0,
+        answered: false,
+        stars: 0
+      }
+    };
+
+    // Quiz Database (5 conceptual engineering questions)
+    const quizDatabase = [
+      {
+        question: "유체가 고체(Solid)와 구별되는 역학적인 가장 핵심적인 거동 특성은 무엇입니까?",
+        choices: [
+          "압력을 받으면 체적이 팽창한다.",
+          "미세한 전단 응력(Shear Stress)이라도 작용하면 멈추지 않고 지속적으로 변형된다.",
+          "전단 응력에 저항해 항상 복원력을 가진다.",
+          "온도가 상승하면 항상 밀도가 기하급수적으로 증가한다."
+        ],
+        answerIndex: 1,
+        explanation: "유체는 정지 상태에서 전단 응력(마찰력)을 견디지 못합니다. 아주 미세한 전단 응력이 인가되더라도 고체처럼 변형 후 정지하지 못하고, 힘이 가해지는 동안 끝없이 흐르며 계속해서 변형되는 성질을 가집니다."
+      },
+      {
+        question: "점성력(Viscous Force)에 대한 관성력(Inertial Force)의 무차원 비를 뜻하며, 유동의 층류/난류 상태를 가르는 척도는?",
+        choices: [
+          "마하 수 (Mach Number)",
+          "프란틀 수 (Prandtl Number)",
+          "레이놀즈 수 (Reynolds Number)",
+          "프루드 수 (Froude Number)"
+        ],
+        answerIndex: 2,
+        explanation: "레이놀즈 수(Re = ρvD/μ)는 관성력과 점성력의 비를 나타내는 무차원수입니다. 이 값이 커질수록 점성에 의한 마찰 제어력보다 운동의 관성력이 지배적이 되어 유동이 불안정해지고 결국 난류(Turbulent Flow)로 전이됩니다."
+      },
+      {
+        question: "점성계수(Dynamic Viscosity, μ)의 차원 및 SI 기본 단위로 올바르게 표시된 것은 무엇입니까?",
+        choices: [
+          "Pa·s 또는 kg/(m·s)",
+          "N/s 또는 kg·m/s²",
+          "m²/s 또는 N·s",
+          "kg/m³ 또는 Pa/s"
+        ],
+        answerIndex: 0,
+        explanation: "뉴턴의 점성 법칙(전단응력 = 점성계수 × 속도기울기)에 의해 μ = τ / (du/dy) 입니다. 단위로 전개하면 N/m² / (1/s) = N·s/m² = Pa·s 가 됩니다. 질량 단위로 환산하면 kg/(m·s) 입니다."
+      },
+      {
+        question: "배관을 흐르는 물과 같은 '비압축성 유체'가 정상류로 흐를 때, 배관 단면적이 2배로 급격히 확대된다면 평균 유속의 변화는?",
+        choices: [
+          "2배로 증가한다.",
+          "변하지 않고 유지된다.",
+          "절반(1/2배)으로 감소한다.",
+          "4분의 1(1/4배)로 감소한다."
+        ],
+        answerIndex: 2,
+        explanation: "질량보존법칙에서 파생된 연속 방정식(Q = A₁v₁ = A₂v₂ = const)에 의해 밀도가 일정한 비압축성 유체는 단면적(A)과 평균유속(v)의 곱이 항상 일정해야 합니다. 단면적이 2배가 되면 유속은 1/2배로 낮아집니다."
+      },
+      {
+        question: "유체를 개별 분자의 불연속적 거동이 아닌, 공간상에 밀도와 속도가 골고루 메꿔져 있는 것으로 가정하여 수학적 해석을 가능하게 돕는 이론은?",
+        choices: [
+          "열역학 제2법칙 (Second Law of Thermodynamics)",
+          "연속체 가설 (Continuum Hypothesis)",
+          "이상기체 가설 (Ideal Gas Hypothesis)",
+          "나비에-스토크스 보존법칙 (Navier-Stokes Conservation)"
+        ],
+        answerIndex: 1,
+        explanation: "연속체 가설은 유체의 평균 자유 행로가 관심 있는 물리적 척도보다 훨씬 작을 때, 개별 분자 사이의 미시적인 빈 공간을 무시하고 유동 물질이 빈틈없이 꽉 채워진 가상의 연속 매체로 취급하는 대전제입니다. 이를 통해 밀도, 압력, 속도를 공간과 시간의 미분가능한 함수로 처리할 수 있습니다."
+      }
+    ];
+
+    /* ========================================== */
+    /*             INITIALIZATION                 */
+    /* ========================================== */
+    
+    document.addEventListener("DOMContentLoaded", () => {
+      // Load stored star values if any
+      const savedStars = localStorage.getItem("fluid_quest_stars");
+      if (savedStars) {
+        try {
+          state.stars = JSON.parse(savedStars);
+          updateHeaderStars();
+        } catch(e) {}
+      }
+      
+      // Setup event listeners for inputs
+      setupSliders();
+      
+      // Start Simulation loop
+      requestAnimationFrame(simLoop);
+      
+      // Initialize view
+      switchView('lobby');
+    });
+
+    function setupSliders() {
+      // Stage 1
+      const s1Slider = document.getElementById("s1-d2-slider");
+      s1Slider.addEventListener("input", (e) => {
+        state.stage1.d2 = parseFloat(e.target.value);
+        document.getElementById("s1-d2-val").textContent = state.stage1.d2;
+      });
+      
+      // Stage 2
+      const s2VSlider = document.getElementById("s2-v-slider");
+      s2VSlider.addEventListener("input", (e) => {
+        state.stage2.velocity = parseFloat(e.target.value);
+        document.getElementById("s2-v-val").textContent = state.stage2.velocity.toFixed(2);
+      });
+      
+      const s2MuSlider = document.getElementById("s2-mu-slider");
+      s2MuSlider.addEventListener("input", (e) => {
+        state.stage2.viscosity = parseFloat(e.target.value);
+        document.getElementById("s2-mu-val").textContent = state.stage2.viscosity.toFixed(3);
+      });
+    }
+
+    function updateHeaderStars() {
+      const totalStars = state.stars.stage1 + state.stars.stage2 + state.stars.stage3;
+      document.getElementById("header-stars").textContent = `★ ${totalStars}`;
+      
+      // Lobby Labels Update
+      document.getElementById("lobby-stars-s1").textContent = state.stars.stage1 > 0 ? `★`.repeat(state.stars.stage1) : "★ 미도전";
+      document.getElementById("lobby-stars-s2").textContent = state.stars.stage2 > 0 ? `★`.repeat(state.stars.stage2) : "★ 미도전";
+      document.getElementById("lobby-stars-s3").textContent = state.stars.stage3 > 0 ? `★`.repeat(state.stars.stage3) : "★ 미도전";
+    }
+
+    function switchView(viewName) {
+      // Hide all views
+      document.getElementById("view-lobby").classList.add("hidden");
+      document.getElementById("view-stage1").classList.add("hidden");
+      document.getElementById("view-stage2").classList.add("hidden");
+      document.getElementById("view-quiz").classList.add("hidden");
+      document.getElementById("view-result").classList.add("hidden");
+      
+      // Show requested view
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+      state.currentView = viewName;
+      
+      // Setup state resets on enter
+      if (viewName === 'stage1') {
+        state.stage1.targetReachedTime = 0;
+        state.stage1.isSolved = false;
+        state.stage1.d2 = 60;
+        document.getElementById("s1-d2-slider").value = 60;
+        document.getElementById("s1-d2-val").textContent = 60;
+        initStage1Particles();
+      } else if (viewName === 'stage2') {
+        state.stage2.targetReachedTime = 0;
+        state.stage2.isSolved = false;
+        state.stage2.velocity = 1.0;
+        state.stage2.viscosity = 0.030;
+        document.getElementById("s2-v-slider").value = 1.0;
+        document.getElementById("s2-v-val").textContent = "1.00";
+        document.getElementById("s2-mu-slider").value = 0.030;
+        document.getElementById("s2-mu-val").textContent = "0.030";
+        state.stage2.vortices = [];
+        state.stage2.vortexTimer = 0;
+        initStage2Particles();
+      } else if (viewName === 'quiz') {
+        startQuizMode();
+      }
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmGoLobby(event) {
+      event.preventDefault();
+      if (state.currentView === 'stage1' || state.currentView === 'stage2' || state.currentView === 'quiz') {
+        if (confirm("실습이나 평가를 중단하고 메인 로비로 복귀하시겠습니까? 진행 중인 실습 진행도는 취소됩니다.")) {
+          switchView('lobby');
+        }
+      } else {
+        switchView('lobby');
+      }
+    }
+
+    /* ========================================== */
+    /*           PHYSICS MATH SIMULATOR           */
+    /* ========================================== */
+    
+    // Canvas sizing constants
+    const SIM_W = 640;
+    const SIM_H = 320;
+    const CENTER_Y = 160;
+    
+    // Particle arrays
+    let stage1Particles = [];
+    let stage2Particles = [];
+    
+    // 1. Stage 1 Particles Setup
+    function initStage1Particles() {
+      stage1Particles = [];
+      const densityCount = 140;
+      for (let i = 0; i < densityCount; i++) {
+        stage1Particles.push({
+          x: Math.random() * SIM_W,
+          h: (Math.random() * 2) - 1, // normalized height relative to local pipe center (-1 to 1)
+          color: 'rgba(0, 240, 255, ' + (0.3 + Math.random() * 0.5) + ')'
+        });
+      }
+    }
+
+    // Bernoulli pipe boundary function: returns the local radius R at coordinate x
+    function getPipeRadius(x) {
+      const R1 = 60;          // Inlet radius
+      const R2 = state.stage1.d2;  // Throat radius (adjustable)
+      const R3 = 60;          // Outlet radius
+      
+      if (x < 160) {
+        return R1;
+      } else if (x >= 160 && x < 260) {
+        // Smooth transition inlet -> throat using cosine interpolation
+        const t = (x - 160) / 100;
+        const interp = (1 - Math.cos(t * Math.PI)) / 2;
+        return R1 + (R2 - R1) * interp;
+      } else if (x >= 260 && x < 380) {
+        return R2;
+      } else if (x >= 380 && x < 480) {
+        // Smooth transition throat -> outlet using cosine interpolation
+        const t = (x - 380) / 100;
+        const interp = (1 - Math.cos(t * Math.PI)) / 2;
+        return R2 + (R3 - R2) * interp;
+      } else {
+        return R3;
+      }
+    }
+
+    // 2. Stage 2 Particles Setup
+    function initStage2Particles() {
+      stage2Particles = [];
+      const densityCount = 200;
+      for (let i = 0; i < densityCount; i++) {
+        stage2Particles.push({
+          x: Math.random() * SIM_W,
+          y: Math.random() * SIM_H,
+          color: 'rgba(0, 240, 255, ' + (0.35 + Math.random() * 0.55) + ')'
+        });
+      }
+    }
+
+    /* ========================================== */
+    /*             MAIN SIMULATION LOOP           */
+    /* ========================================== */
+    
+    let lastTime = 0;
+    
+    function simLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+      
+      // Limit physics dt to prevent huge jumps when tab is inactive
+      const dtClamped = Math.min(dt, 0.1);
+      
+      if (state.currentView === 'stage1') {
+        updateStage1(dtClamped);
+        drawStage1();
+      } else if (state.currentView === 'stage2') {
+        updateStage2(dtClamped);
+        drawStage2();
+      }
+      
+      requestAnimationFrame(simLoop);
+    }
+
+    /* ========================================== */
+    /*             STAGE 1 PHYSICS ENGINE         */
+    /* ========================================== */
+    
+    function updateStage1(dt) {
+      const R1 = 60;
+      const v1 = state.stage1.v1; // 2.0 m/s
+      
+      // Update particles
+      stage1Particles.forEach(p => {
+        const rx = getPipeRadius(p.x);
+        // local velocity v(x) based on conservation of flow A1*v1 = A2*v2 -> 3D flow is R1^2 * v1 = rx^2 * vx
+        const vx = v1 * Math.pow(R1 / rx, 2);
+        
+        // Advance particle x coordinate
+        p.x += vx * 120 * dt; // speed scale factor
+        
+        // Wrap around boundary
+        if (p.x > SIM_W) {
+          p.x = 0;
+          p.h = (Math.random() * 2) - 1; // pick new vertical slot
+        }
+      });
+      
+      // Calculate display values at locations: Inlet (80px), Throat (320px), Outlet (560px)
+      const r_inlet = getPipeRadius(80);
+      const r_throat = getPipeRadius(320);
+      const r_outlet = getPipeRadius(560);
+      
+      const v_inlet = v1 * Math.pow(R1 / r_inlet, 2);
+      const v_throat = v1 * Math.pow(R1 / r_throat, 2);
+      const v_outlet = v1 * Math.pow(R1 / r_outlet, 2);
+      
+      // Bernoulli Pressure derivation: P_throat = P_inlet - 0.5 * rho * (v_throat^2 - v_inlet^2)
+      // Let's use a scaled factor: rho = 1.0, scale pressure so it drops beautifully
+      const P_inlet = 50.0; // kPa (gauge pressure)
+      const density = 1.2;  // dynamic scaling factor
+      const P_throat = P_inlet - 0.5 * density * (Math.pow(v_throat, 2) - Math.pow(v_inlet, 2));
+      const P_outlet = P_inlet - 0.5 * density * (Math.pow(v_outlet, 2) - Math.pow(v_inlet, 2));
+      
+      // Update readouts
+      document.getElementById("s1-v1-read").textContent = v_inlet.toFixed(2);
+      document.getElementById("s1-p1-read").textContent = P_inlet.toFixed(1);
+      
+      document.getElementById("s1-v2-read").textContent = v_throat.toFixed(2);
+      document.getElementById("s1-p2-read").textContent = P_throat.toFixed(1);
+      
+      document.getElementById("s1-v3-read").textContent = v_outlet.toFixed(2);
+      document.getElementById("s1-p3-read").textContent = P_outlet.toFixed(1);
+      
+      // Check mission target: Pressure at throat (P_throat) should be 20.0 kPa (±1.5)
+      const targetMin = 18.5;
+      const targetMax = 21.5;
+      
+      if (P_throat >= targetMin && P_throat <= targetMax && !state.stage1.isSolved) {
+        if (state.stage1.targetReachedTime === 0) {
+          state.stage1.targetReachedTime = Date.now();
+        }
+        
+        const elapsedTime = Date.now() - state.stage1.targetReachedTime;
+        const progress = Math.min((elapsedTime / 2000) * 100, 100);
+        document.getElementById("s1-timer-text").textContent = Math.round(progress) + "%";
+        document.getElementById("s1-progress-bar").style.width = progress + "%";
+        
+        if (elapsedTime >= 2000) {
+          state.stage1.isSolved = true;
+          document.getElementById("modal-success-s1").classList.remove("hidden");
+        }
+      } else {
+        state.stage1.targetReachedTime = 0;
+        document.getElementById("s1-timer-text").textContent = "0%";
+        document.getElementById("s1-progress-bar").style.width = "0%";
+      }
+    }
+
+    function drawStage1() {
+      const canvas = document.getElementById("canvas-stage1");
+      const ctx = canvas.getContext("2d");
+      
+      // Clear canvas
+      ctx.fillStyle = '#050B1A';
+      ctx.fillRect(0, 0, SIM_W, SIM_H);
+      
+      // 1. Draw grid backdrop lines
+      ctx.strokeStyle = '#112240';
+      ctx.lineWidth = 1;
+      const gridSpacing = 20;
+      for (let x = 0; x < SIM_W; x += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, SIM_H);
+        ctx.stroke();
+      }
+      for (let y = 0; y < SIM_H; y += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(SIM_W, y);
+        ctx.stroke();
+      }
+      
+      // 2. Draw Streamlines (continuous curves)
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      const streamlines = [-0.6, -0.3, 0.0, 0.3, 0.6];
+      streamlines.forEach(h => {
+        ctx.beginPath();
+        for (let x = 0; x < SIM_W; x += 5) {
+          const rx = getPipeRadius(x);
+          const y = CENTER_Y + h * rx;
+          if (x === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+      });
+
+      // 3. Draw particles flowing
+      stage1Particles.forEach(p => {
+        const rx = getPipeRadius(p.x);
+        const y = CENTER_Y + p.h * rx;
+        
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Add a small motion trail depending on velocity
+        const v1 = state.stage1.v1;
+        const vx = v1 * Math.pow(60 / rx, 2);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.15)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x, y);
+        ctx.lineTo(p.x - vx * 1.5, y);
+        ctx.stroke();
+      });
+      
+      // 4. Fill solid walls outside the pipe (Dark blocks)
+      ctx.fillStyle = '#0D162D';
+      
+      // Top wall shape
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let x = 0; x <= SIM_W; x += 5) {
+        ctx.lineTo(x, CENTER_Y - getPipeRadius(x));
+      }
+      ctx.lineTo(SIM_W, 0);
+      ctx.closePath();
+      ctx.fill();
+      
+      // Bottom wall shape
+      ctx.beginPath();
+      ctx.moveTo(0, SIM_H);
+      for (let x = 0; x <= SIM_W; x += 5) {
+        ctx.lineTo(x, CENTER_Y + getPipeRadius(x));
+      }
+      ctx.lineTo(SIM_W, SIM_H);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Draw borders of pipe (bright neon teal glow lines)
+      ctx.strokeStyle = '#1E2D5A';
+      ctx.lineWidth = 3;
+      
+      // Top wall border
+      ctx.beginPath();
+      for (let x = 0; x <= SIM_W; x += 5) {
+        const y = CENTER_Y - getPipeRadius(x);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      
+      // Bottom wall border
+      ctx.beginPath();
+      for (let x = 0; x <= SIM_W; x += 5) {
+        const y = CENTER_Y + getPipeRadius(x);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      
+      // 6. Draw location indicators & lines
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      
+      const checkX = [80, 320, 560];
+      checkX.forEach((x, i) => {
+        ctx.beginPath();
+        ctx.moveTo(x, CENTER_Y - getPipeRadius(x));
+        ctx.lineTo(x, CENTER_Y + getPipeRadius(x));
+        ctx.stroke();
+      });
+      ctx.setLineDash([]); // Reset dash
+    }
+
+    /* ========================================== */
+    /*             STAGE 2 PHYSICS ENGINE         */
+    /* ========================================== */
+    
+    function updateStage2(dt) {
+      const density = 1000; // ρ = 1000 kg/m³
+      const D = 0.06;       // Cylinder diameter
+      const v = state.stage2.velocity;
+      const mu = state.stage2.viscosity;
+      
+      // Calculate Reynolds Number: Re = (ρ * v * D) / μ
+      const Re = (density * v * D) / mu;
+      
+      document.getElementById("s2-re-read").textContent = Math.round(Re);
+      
+      // Determine flow regime and update text
+      let regimeText = "층류 유동 (Laminar)";
+      let dominanceText = "점성력 지배 (층류)";
+      let colorClass = "text-cyber-glow";
+      
+      if (Re < 1000) {
+        regimeText = "층류 유동 (Laminar)";
+        dominanceText = "점성력 지배 (층류)";
+        colorClass = "text-cyber-glow";
+      } else if (Re >= 1000 && Re < 3000) {
+        regimeText = "카르만 와류 (Vortex)";
+        dominanceText = "관성 vs 점성 경계";
+        colorClass = "text-yellow-400";
+      } else {
+        regimeText = "격렬한 난류 (Turbulent)";
+        dominanceText = "관성력 지배 (난류)";
+        colorClass = "text-cyber-orange";
+      }
+      
+      const indicator = document.getElementById("flow-state-indicator");
+      indicator.textContent = regimeText;
+      indicator.className = colorClass;
+      document.getElementById("s2-dominance-read").textContent = dominanceText;
+
+      // Obstacle parameters
+      const cx = 250;
+      const cy = CENTER_Y;
+      const cr = 30; // 30px radius
+      
+      // Vortex shedding loop for Karman Vortex Street
+      if (Re >= 1000 && Re < 3000) {
+        // Spawn vortex timer
+        state.stage2.vortexTimer += v * 8.0 * dt;
+        if (state.stage2.vortexTimer >= 1.0) {
+          state.stage2.vortexTimer = 0;
+          
+          // Alternate top and bottom vortex cores
+          const alt = state.stage2.vortices.length % 2 === 0;
+          const vy = cy + (alt ? 16 : -16);
+          const sign = alt ? 1 : -1;
+          
+          // Add vortex core
+          state.stage2.vortices.push({
+            x: cx + cr,
+            y: vy,
+            strength: sign * v * 280, // Strength decays over time
+            age: 0,
+            color: alt ? 'rgba(255, 91, 0, 0.4)' : 'rgba(0, 240, 255, 0.4)'
+          });
+        }
+      }
+      
+      // Update vortex cores
+      state.stage2.vortices.forEach(vt => {
+        vt.x += v * 110 * dt; // drifts downstream
+        vt.age += dt;
+        vt.strength *= Math.max(0, 1 - 0.5 * dt); // decays
+      });
+      // Filter out off-screen vortices
+      state.stage2.vortices = state.stage2.vortices.filter(vt => vt.x < SIM_W + 50);
+
+      // Update particle flows
+      stage2Particles.forEach(p => {
+        let dx = p.x - cx;
+        let dy = p.y - cy;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        
+        // Push particle out if it enters the cylinder boundary due to integration steps
+        if (dist < cr + 2) {
+          p.x = cx + (dx / dist) * (cr + 2);
+          p.y = cy + (dy / dist) * (cr + 2);
+          dx = p.x - cx;
+          dy = p.y - cy;
+          dist = cr + 2;
+        }
+
+        // Base velocity calculations: Potential flow around cylinder
+        // u = V_inf * (1 - cr^2 * (x^2 - y^2)/d^4)
+        // v = -V_inf * (2 * cr^2 * x * y)/d^4
+        const distSq = dist * dist;
+        const distQuad = distSq * distSq;
+        const crSq = cr * cr;
+        
+        let vx = v * (1 - (crSq * (dx*dx - dy*dy)) / distQuad);
+        let vy = -v * ((2 * crSq * dx * dy) / distQuad);
+
+        // Add additional wake flow effects based on Re regime
+        if (Re >= 1000 && Re < 3000) {
+          // Karman Vortex Area - Add vortices influence
+          state.stage2.vortices.forEach(vt => {
+            const pdx = p.x - vt.x;
+            const pdy = p.y - vt.y;
+            const pdistSq = pdx*pdx + pdy*pdy;
+            
+            // Only affect particles downstream of vortex position
+            if (pdistSq < 15000 && pdx > -10) {
+              const factor = Math.exp(-pdistSq / 8000); // local influence radius
+              // Biot-savart induced velocity in 2D
+              const denom = pdistSq + 225; // damp denominator near vortex center
+              vx += (-vt.strength * pdy / denom) * factor;
+              vy += (vt.strength * pdx / denom) * factor;
+            }
+          });
+        } else if (Re >= 3000) {
+          // Turbulent Wake regime: Add high frequency chaotic noise in the wake (x > cx)
+          if (dx > cr) {
+            const wakeFactor = Math.min((dx - cr) / 100, 1.0);
+            const noiseX = (Math.random() - 0.5) * v * 8 * wakeFactor;
+            const noiseY = (Math.random() - 0.5) * v * 16 * wakeFactor;
+            vx += noiseX;
+            vy += noiseY;
+          }
+        }
+        
+        // Update position
+        p.x += vx * 120 * dt;
+        p.y += vy * 120 * dt;
+        
+        // Wrap around boundaries
+        if (p.x > SIM_W) {
+          p.x = 0;
+          p.y = Math.random() * SIM_H;
+        }
+        if (p.y < 0 || p.y > SIM_H) {
+          p.x = 0;
+          p.y = Math.random() * SIM_H;
+        }
+      });
+      
+      // Target condition check: 1000 <= Re < 3000 (Karman Vortex Street)
+      if (Re >= 1000 && Re < 3000 && !state.stage2.isSolved) {
+        if (state.stage2.targetReachedTime === 0) {
+          state.stage2.targetReachedTime = Date.now();
+        }
+        
+        const elapsedTime = Date.now() - state.stage2.targetReachedTime;
+        const progress = Math.min((elapsedTime / 2000) * 100, 100);
+        document.getElementById("s2-timer-text").textContent = Math.round(progress) + "%";
+        document.getElementById("s2-progress-bar").style.width = progress + "%";
+        
+        if (elapsedTime >= 2000) {
+          state.stage2.isSolved = true;
+          document.getElementById("modal-success-s2").classList.remove("hidden");
+        }
+      } else {
+        state.stage2.targetReachedTime = 0;
+        document.getElementById("s2-timer-text").textContent = "0%";
+        document.getElementById("s2-progress-bar").style.width = "0%";
+      }
+    }
+
+    function drawStage2() {
+      const canvas = document.getElementById("canvas-stage2");
+      const ctx = canvas.getContext("2d");
+      
+      // Clear canvas
+      ctx.fillStyle = '#050B1A';
+      ctx.fillRect(0, 0, SIM_W, SIM_H);
+      
+      // 1. Draw grid backdrop lines
+      ctx.strokeStyle = '#112240';
+      ctx.lineWidth = 1;
+      const gridSpacing = 20;
+      for (let x = 0; x < SIM_W; x += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, SIM_H);
+        ctx.stroke();
+      }
+      for (let y = 0; y < SIM_H; y += gridSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(SIM_W, y);
+        ctx.stroke();
+      }
+
+      // 2. Draw active vortex cores (very faint glowing circles in wake)
+      state.stage2.vortices.forEach(vt => {
+        ctx.fillStyle = vt.color;
+        ctx.beginPath();
+        // size expands, strength fades
+        const r = 5 + (vt.age * 22);
+        ctx.arc(vt.x, vt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      
+      // 3. Draw flowing particles
+      stage2Particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Draw circular cylinder obstacle
+      const cx = 250;
+      const cy = CENTER_Y;
+      const cr = 30;
+      
+      // Cylinder fill
+      ctx.fillStyle = '#0D162D';
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Cylinder border
+      ctx.strokeStyle = '#1E2D5A';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Cylinder center dot
+      ctx.fillStyle = '#00F0FF';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* ========================================== */
+    /*             STAGE 3: CONCEPT QUIZ          */
+    /* ========================================== */
+    
+    function startQuizMode() {
+      state.quiz.currentIndex = 0;
+      state.quiz.score = 0;
+      state.quiz.answered = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qIndex = state.quiz.currentIndex;
+      const question = quizDatabase[qIndex];
+      
+      document.getElementById("quiz-progress-text").textContent = `${qIndex + 1} / ${quizDatabase.length}`;
+      document.getElementById("quiz-score-text").textContent = state.quiz.score;
+      
+      const percent = ((qIndex) / quizDatabase.length) * 100;
+      document.getElementById("quiz-progress-bar").style.width = `${percent}%`;
+      
+      document.getElementById("quiz-question").textContent = question.question;
+      
+      // Reset layout elements
+      document.getElementById("quiz-explanation-box").classList.add("hidden");
+      document.getElementById("quiz-next-btn").classList.add("hidden");
+      state.quiz.answered = false;
+      
+      // Draw choice buttons
+      const choicesContainer = document.getElementById("quiz-choices");
+      choicesContainer.innerHTML = '';
+      
+      question.choices.forEach((choice, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-4 rounded-lg bg-cyber-card border border-cyber-border hover:border-cyber-glow/50 text-stone-300 hover:text-white transition duration-200 flex items-start gap-3";
+        btn.onclick = () => selectQuizChoice(index, btn);
+        
+        // index label
+        const prefix = ['A', 'B', 'C', 'D'][index];
+        btn.innerHTML = `<span class="font-mono font-bold text-cyber-glow">${prefix}</span> <span>${choice}</span>`;
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizChoice(selectedIndex, btnElement) {
+      if (state.quiz.answered) return; // ignore multiple clicks
+      
+      state.quiz.answered = true;
+      const qIndex = state.quiz.currentIndex;
+      const question = quizDatabase[qIndex];
+      
+      const choicesContainer = document.getElementById("quiz-choices");
+      const buttons = choicesContainer.getElementsByTagName("button");
+      
+      // Loop check
+      for (let i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true; // lock choices
+        if (i === question.answerIndex) {
+          // Highlight correct answer in green
+          buttons[i].className = "w-full text-left p-4 rounded-lg bg-emerald-950/40 border border-emerald-500 text-emerald-200 transition flex items-start gap-3";
+        }
+      }
+      
+      if (selectedIndex === question.answerIndex) {
+        state.quiz.score += 20; // 20 points per question
+        // Highlight chosen correct
+        btnElement.className = "w-full text-left p-4 rounded-lg bg-emerald-950/40 border-2 border-emerald-400 text-emerald-200 transition flex items-start gap-3";
+      } else {
+        // Highlight chosen incorrect in orange/red
+        btnElement.className = "w-full text-left p-4 rounded-lg bg-rose-950/40 border border-rose-500 text-rose-300 transition flex items-start gap-3";
+      }
+      
+      // Update progress score counter
+      document.getElementById("quiz-score-text").textContent = state.quiz.score;
+      
+      // Show Explanation Bubble
+      const expBox = document.getElementById("quiz-explanation-box");
+      document.getElementById("quiz-explanation-text").textContent = question.explanation;
+      expBox.classList.remove("hidden");
+      
+      // Show Next button
+      document.getElementById("quiz-next-btn").classList.remove("hidden");
+    }
+
+    function nextQuizQuestion() {
+      state.quiz.currentIndex++;
+      if (state.quiz.currentIndex < quizDatabase.length) {
+        renderQuizQuestion();
+      } else {
+        // Compute stars earned for quiz
+        const score = state.quiz.score;
+        let starAward = 0;
+        if (score === 100) starAward = 3;
+        else if (score >= 60) starAward = 2;
+        else if (score >= 20) starAward = 1;
+        
+        finishStage('stage3', starAward);
+      }
+    }
+
+    /* ========================================== */
+    /*           REPORT & FINAL COMPILATION       */
+    /* ========================================== */
+    
+    function finishStage(stageKey, starCount) {
+      // Save stars
+      state.stars[stageKey] = starCount;
+      localStorage.setItem("fluid_quest_stars", JSON.stringify(state.stars));
+      updateHeaderStars();
+      
+      // Check if all stages are finished to show final certificate, else back to lobby
+      if (state.stars.stage1 > 0 && state.stars.stage2 > 0 && state.stars.stage3 > 0) {
+        showFinalReport();
+      } else {
+        switchView('lobby');
+      }
+    }
+
+    function showFinalReport() {
+      // Populate results view DOM
+      document.getElementById("res-s1-stars").textContent = '★'.repeat(state.stars.stage1) + '☆'.repeat(3 - state.stars.stage1);
+      document.getElementById("res-s2-stars").textContent = '★'.repeat(state.stars.stage2) + '☆'.repeat(3 - state.stars.stage2);
+      document.getElementById("res-quiz-score").textContent = state.quiz.score;
+      
+      const totalScore = state.stars.stage1 + state.stars.stage2 + (state.quiz.score / 20); // total 3+3+5 = 11 pts
+      
+      let title = "유체 입문자 (Fluid Novice)";
+      let desc = "유체역학의 기초적인 수치와 연속 법칙을 이제 막 인지하기 시작하셨습니다. 정체된 관 속과 장애물의 물리 규칙을 더욱 반복해서 수련해 보세요.";
+      
+      if (totalScore >= 10) {
+        title = "나비에-스토크스 마스터 (Navier-Stokes Master)";
+        desc = "최고 수준의 유동 설계 지식과 수치 튜닝 능력을 증명했습니다. 비선형 유체 편미분 방정식의 물리적 의미를 완벽하게 통찰하고 계십니다!";
+      } else if (totalScore >= 7) {
+        title = "베르누이의 후예 (Bernoulli's Heir)";
+        desc = "유체의 에너지 보존 법칙과 유동 상태 변천(Re 수)에 대한 뛰어난 전공 지식을 지니고 있습니다. 유체 설계 전문가의 자질이 충분합니다.";
+      } else if (totalScore >= 4) {
+        title = "레이놀즈의 조수 (Reynolds' Assistant)";
+        desc = "점성 및 난류 유동 패턴의 경계를 구분하고 목표 유속을 인가할 수 있는 준수한 학업 능력을 습득했습니다.";
+      }
+      
+      document.getElementById("res-title-text").textContent = title;
+      document.getElementById("res-title-desc").textContent = desc;
+      
+      switchView('result');
+    }
+
+    function restartLobby() {
+      // Clear game progress
+      state.stars = { stage1: 0, stage2: 0, stage3: 0 };
+      localStorage.removeItem("fluid_quest_stars");
+      updateHeaderStars();
+      switchView('lobby');
+    }
+  </script>
+</body>
+</html>

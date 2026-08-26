@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>셰익스피어 퀘스트 (Shakespeare Quest)</title>
+  
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: {
+              light: '#FAF6ED',
+              DEFAULT: '#F5EFE0',
+              dark: '#E2D5B8',
+              gold: '#C5A880',
+            },
+            vintage: {
+              charcoal: '#2C1B18',
+              burgundy: '#6B1D2F',
+              burgundyHover: '#531320',
+              gold: '#D4AF37',
+              goldLight: '#F3EAD3',
+              slate: '#435058',
+              green: '#2D5A27',
+              greenHover: '#22441D',
+            }
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Noto Serif KR', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Custom Styles for Antique Book Aesthetics -->
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #EFEBE0;
+      color: #2C1B18;
+      background-image: radial-gradient(#ece7d9 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    
+    .font-serif-title {
+      font-family: 'Playfair Display', 'Noto Serif KR', serif;
+    }
+    
+    /* Vintage Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6ED;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5A880;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2C1B18;
+    }
+    
+    /* Fade Animations */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Card design with page shadow */
+    .antique-card {
+      background-color: #FAF6ED;
+      border: 1px solid #E2D5B8;
+      box-shadow: 
+        0 4px 6px -1px rgba(44, 27, 24, 0.05), 
+        0 2px 4px -1px rgba(44, 27, 24, 0.03),
+        0 20px 25px -5px rgba(44, 27, 24, 0.05),
+        inset 0 0 40px rgba(226, 213, 184, 0.15);
+      position: relative;
+    }
+
+    .antique-card::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+      border: 1px solid rgba(197, 168, 128, 0.35);
+      pointer-events: none;
+      border-radius: 0.375rem;
+    }
+    
+    /* Shake effect for wrong answers */
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    
+    /* Modal Pop-in */
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(15px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Elegant gold ribbon */
+    .ribbon {
+      background: linear-gradient(135deg, #D4AF37 0%, #B8901C 100%);
+      color: #FAF6ED;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    
+    /* Active button click state */
+    .btn-press {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="border-b border-parchment-dark py-4 bg-parchment-light shadow-sm sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4 flex justify-between items-center">
+      <a href="#" onclick="confirmGoHome(event)" class="font-serif-title text-xl md:text-2xl font-bold tracking-wide text-vintage-charcoal hover:text-vintage-burgundy transition duration-300 flex items-center gap-2">
+        <span class="text-2xl">📜</span> 
+        <span>셰익스피어 퀘스트</span>
+      </a>
+      <div id="user-badge" class="flex items-center gap-2 text-sm bg-parchment py-1 px-3 rounded-full border border-parchment-dark font-medium text-vintage-charcoal">
+        <span class="text-xs">🖋️</span> 
+        <span id="header-nickname">여행자</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow flex items-center justify-center p-4 md:p-8 w-full max-w-4xl mx-auto">
+    <div id="screen-container" class="w-full">
+      
+      <!-- 1. HOME SCREEN -->
+      <div id="screen-home" class="fade-in max-w-xl mx-auto">
+        <div class="antique-card rounded-lg p-6 md:p-10 text-center relative overflow-hidden">
+          <!-- Decorative Top Corner Marks -->
+          <div class="absolute top-3 left-3 text-parchment-gold opacity-60 font-serif">❦</div>
+          <div class="absolute top-3 right-3 text-parchment-gold opacity-60 font-serif">❦</div>
+          <div class="absolute bottom-3 left-3 text-parchment-gold opacity-60 font-serif">❦</div>
+          <div class="absolute bottom-3 right-3 text-parchment-gold opacity-60 font-serif">❦</div>
+
+          <!-- Emblem / Logo -->
+          <div class="w-20 h-20 mx-auto mb-6 bg-parchment rounded-full border-2 border-parchment-gold flex items-center justify-center shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-vintage-burgundy">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+            </svg>
+          </div>
+
+          <!-- Title -->
+          <h1 class="font-serif-title text-3xl md:text-4xl font-extrabold tracking-tight text-vintage-charcoal mb-3">
+            Shakespeare Quest
+          </h1>
+          <p class="text-sm font-serif italic text-stone-500 mb-8 border-b border-parchment-dark pb-4 max-w-xs mx-auto">
+            "인간의 마음을 해부한 극작가, 그의 세계를 거닐다"
+          </p>
+
+          <!-- App Intro -->
+          <p class="text-sm md:text-base text-stone-700 leading-relaxed mb-8 max-w-md mx-auto">
+            대학생을 위한 셰익스피어 입문 웹 게임입니다. 명작들의 시대를 초월한 명대사를 매칭하고, 《햄릿》의 운명적 갈림길에서 선택을 내려보며 문학적 맥락을 자연스럽게 학습해 보세요.
+          </p>
+
+          <!-- Nickname Form -->
+          <div class="mb-8 max-w-xs mx-auto text-left">
+            <label for="nickname-input" class="block text-xs font-semibold uppercase tracking-wider text-vintage-charcoal mb-2 text-center">
+              ✒️ 극작가 닉네임 등록
+            </label>
+            <input type="text" id="nickname-input" maxlength="12" placeholder="익명의 학도" 
+              class="w-full px-4 py-2 text-center bg-white border border-parchment-dark rounded shadow-inner text-vintage-charcoal focus:outline-none focus:ring-1 focus:ring-vintage-gold focus:border-vintage-gold font-serif">
+          </div>
+
+          <!-- Game Modes Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-md mx-auto">
+            <!-- Mode 1 Button -->
+            <button onclick="startQuizMode()" class="btn-press text-left antique-card hover:bg-white hover:border-vintage-burgundy p-5 rounded-lg border transition duration-300 group flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-lg">🎯</span>
+                  <span class="font-serif-title font-bold text-vintage-burgundy group-hover:underline">명대사 매칭 퀴즈</span>
+                </div>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                  5가지 주요 작품 속 명대사와 인물을 맞추고, 숨겨진 인문학적 배경을 탐색합니다.
+                </p>
+              </div>
+              <div class="mt-4 text-xs font-semibold text-vintage-burgundy flex items-center gap-1 self-end">
+                도전하기 <span>→</span>
+              </div>
+            </button>
+
+            <!-- Mode 2 Button -->
+            <button onclick="startStoryMode()" class="btn-press text-left antique-card hover:bg-white hover:border-vintage-green p-5 rounded-lg border transition duration-300 group flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-lg">🎭</span>
+                  <span class="font-serif-title font-bold text-vintage-green group-hover:underline">희곡 스토리 탐험</span>
+                </div>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                  비극 《햄릿》의 결정적 분기점에서 나만의 선택을 내리고 원작 플롯과 의도를 비교해 봅니다.
+                </p>
+              </div>
+              <div class="mt-4 text-xs font-semibold text-vintage-green flex items-center gap-1 self-end">
+                탐험하기 <span>→</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 2. QUIZ SCREEN -->
+      <div id="screen-quiz" class="fade-in max-w-2xl mx-auto hidden">
+        <div class="antique-card rounded-lg p-5 md:p-8">
+          <!-- Quiz Top Meta -->
+          <div class="flex justify-between items-center border-b border-parchment-dark pb-3 mb-6 text-xs md:text-sm">
+            <span class="font-serif text-stone-500 font-medium">
+              📖 퀴즈 모드: <span id="quiz-progress-text" class="text-vintage-charcoal font-bold">1 / 5</span>
+            </span>
+            <span class="font-semibold text-vintage-burgundy">
+              점수: <span id="quiz-score-text">0</span> 점
+            </span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full bg-parchment-dark h-1.5 rounded-full overflow-hidden mb-6">
+            <div id="quiz-progress-bar" class="bg-vintage-burgundy h-full transition-all duration-300" style="width: 20%;"></div>
+          </div>
+
+          <!-- Question Prompt & Quote -->
+          <div class="text-center mb-8">
+            <span class="inline-block px-3 py-1 bg-vintage-goldLight text-vintage-burgundy text-xs font-bold rounded-full font-serif border border-[#E9DFB8] mb-4">
+              어느 작품, 누구의 대사일까요?
+            </span>
+            
+            <!-- Styled Quote Display -->
+            <div class="bg-[#FAF8F2] border border-parchment-dark px-6 py-8 rounded-lg shadow-inner max-w-xl mx-auto relative">
+              <span class="absolute top-2 left-4 text-4xl text-parchment-gold opacity-40 font-serif">“</span>
+              <p id="quiz-quote-ko" class="font-serif-title text-lg md:text-xl font-bold text-vintage-charcoal leading-relaxed mb-3">
+                대사 한글 번역이 들어갑니다.
+              </p>
+              <p id="quiz-quote-en" class="text-xs md:text-sm font-serif italic text-stone-500">
+                Original English text will be rendered here.
+              </p>
+              <span class="absolute bottom-2 right-4 text-4xl text-parchment-gold opacity-40 font-serif">”</span>
+            </div>
+          </div>
+
+          <!-- Multiple Choices Grid -->
+          <div id="quiz-choices" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+            <!-- Choice buttons will be injected here -->
+          </div>
+
+          <!-- Hint Bubble (Hidden by default, shown on error) -->
+          <div id="quiz-hint-box" class="hidden border border-amber-200 bg-amber-50 rounded-lg p-3 text-xs md:text-sm text-amber-800 mb-6 flex items-start gap-2 shadow-sm animate-pulse">
+            <span class="text-base">💡</span>
+            <div>
+              <span class="font-bold">힌트: </span>
+              <span id="quiz-hint-text">오답 시 보여줄 재치 있는 문학적 힌트가 나타납니다.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explanation Modal (Absolute overlay over the screen content) -->
+        <div id="quiz-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div class="antique-card rounded-lg max-w-lg w-full p-6 md:p-8 pop-in relative shadow-2xl">
+            <!-- Decorative corner elements -->
+            <div class="absolute top-2 left-2 text-parchment-gold text-xs opacity-50 font-serif">❖</div>
+            <div class="absolute top-2 right-2 text-parchment-gold text-xs opacity-50 font-serif">❖</div>
+            
+            <div class="text-center mb-5">
+              <span class="inline-block w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl mx-auto mb-2">✓</span>
+              <h3 class="font-serif-title text-xl md:text-2xl font-bold text-vintage-green">정답입니다!</h3>
+            </div>
+            
+            <div class="border-t border-b border-parchment-dark py-4 my-4 max-h-[60vh] overflow-y-auto pr-1">
+              <p class="text-xs font-semibold uppercase tracking-wider text-vintage-gold mb-1">작품 및 화자</p>
+              <p id="modal-answer-title" class="font-serif-title text-lg font-bold text-vintage-charcoal mb-4">
+                햄릿 - 햄릿 왕세자
+              </p>
+              
+              <p class="text-xs font-semibold uppercase tracking-wider text-vintage-gold mb-1">문학적 의의와 해설</p>
+              <p id="modal-explanation" class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">
+                여기에 대사의 심도 깊은 현대어 해석과 역사적 맥락, 대학생들에게 유용한 문학적 가치를 한글로 성의 있게 제공합니다.
+              </p>
+            </div>
+            
+            <button onclick="nextQuizQuestion()" class="btn-press w-full py-3 bg-vintage-burgundy hover:bg-vintage-burgundyHover text-parchment-light font-serif font-bold rounded shadow transition duration-300">
+              다음 문항으로 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 3. STORY SCREEN (INTERACTIVE FICTION) -->
+      <div id="screen-story" class="fade-in max-w-2xl mx-auto hidden">
+        <div class="antique-card rounded-lg p-5 md:p-8">
+          <!-- Story Top Meta -->
+          <div class="flex justify-between items-center border-b border-parchment-dark pb-3 mb-6 text-xs md:text-sm">
+            <span class="font-serif text-stone-500 font-medium">
+              🎭 스토리 탐험: <span class="font-bold text-vintage-charcoal">《햄릿》 의사결정</span>
+            </span>
+            <span class="font-semibold text-vintage-green">
+              원작 싱크로율: <span id="story-sync-text">100</span>%
+            </span>
+          </div>
+
+          <!-- Step Progress Indicator -->
+          <div class="flex justify-between items-center text-xs text-stone-500 mb-4 px-1">
+            <span>시작</span>
+            <div class="flex-grow mx-4 h-1 bg-parchment-dark relative">
+              <div id="story-progress-line" class="absolute left-0 top-0 h-full bg-vintage-green transition-all duration-300" style="width: 0%;"></div>
+              <!-- Dots -->
+              <div class="absolute -top-1 left-0 w-3 h-3 rounded-full bg-vintage-green"></div>
+              <div id="story-dot-1" class="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-parchment-dark border border-parchment-gold transition-colors duration-300"></div>
+              <div id="story-dot-2" class="absolute -top-1 right-0 w-3 h-3 rounded-full bg-parchment-dark border border-parchment-gold transition-colors duration-300"></div>
+            </div>
+            <span>비극의 끝</span>
+          </div>
+
+          <!-- Scenario Box -->
+          <div class="bg-white border border-parchment-dark rounded-lg p-5 md:p-6 mb-6 shadow-inner">
+            <span class="text-xs uppercase font-bold tracking-widest text-vintage-gold block mb-1">SCENARIO</span>
+            <h3 id="story-scene-title" class="font-serif-title text-lg font-bold text-vintage-charcoal mb-3">
+              장면 1: 유령의 속삭임
+            </h3>
+            <p id="story-scene-desc" class="text-sm md:text-base text-stone-700 leading-relaxed whitespace-pre-line">
+              차가운 겨울 밤 엘시노어 성벽 위, 선왕의 유령이 당신 앞에 모습을 드러냈습니다. 유령은 당신의 삼촌이자 현 국왕인 클라우디우스가 자신을 독살했음을 폭로하며, 처절한 피의 복수를 요구합니다. 복수의 무게를 짊어진 햄릿, 어떻게 행동하시겠습니까?
+            </p>
+          </div>
+
+          <!-- Story Choices -->
+          <div class="space-y-3 mb-6">
+            <!-- Choice A -->
+            <button onclick="selectStoryChoice('A')" id="btn-choice-a" class="btn-press w-full text-left p-4 rounded-lg bg-parchment hover:bg-white border border-parchment-dark hover:border-vintage-green transition duration-300 flex items-start gap-3">
+              <span class="font-serif-title font-bold text-lg text-vintage-green mt-0.5">A</span>
+              <div>
+                <span class="block text-xs uppercase font-bold text-vintage-gold tracking-wide mb-1">원작의 고뇌 선택</span>
+                <span id="choice-a-text" class="text-sm font-medium text-vintage-charcoal">
+                  광기를 가장하여 삼촌의 의중을 면밀히 살핀 후 신중하게 복수를 계획하겠다.
+                </span>
+              </div>
+            </button>
+            
+            <!-- Choice B -->
+            <button onclick="selectStoryChoice('B')" id="btn-choice-b" class="btn-press w-full text-left p-4 rounded-lg bg-parchment hover:bg-white border border-parchment-dark hover:border-vintage-gold transition duration-300 flex items-start gap-3">
+              <span class="font-serif-title font-bold text-lg text-vintage-gold mt-0.5">B</span>
+              <div>
+                <span class="block text-xs uppercase font-bold text-amber-700 tracking-wide mb-1">행동파 햄릿의 대안</span>
+                <span id="choice-b-text" class="text-sm font-medium text-vintage-charcoal">
+                  지체 없이 칼을 뽑아 삼촌의 침소로 진격해 역모와 반역의 죗값을 단칼에 묻겠다.
+                </span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Story Feedback Overlay -->
+        <div id="story-feedback-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+          <div class="antique-card rounded-lg max-w-lg w-full p-6 md:p-8 pop-in relative shadow-2xl">
+            <!-- Decorative ribbon -->
+            <div class="absolute -top-3 left-6 px-4 py-1.5 ribbon rounded text-xs font-bold font-serif uppercase tracking-widest" id="feedback-badge">
+              원작 일치
+            </div>
+            
+            <div class="text-center mb-4 mt-2">
+              <h3 id="feedback-title" class="font-serif-title text-xl font-bold text-vintage-charcoal">
+                선택의 결과
+              </h3>
+            </div>
+            
+            <div class="border-t border-b border-parchment-dark py-4 my-4 max-h-[50vh] overflow-y-auto pr-1">
+              <div class="mb-4 bg-white p-3 rounded border border-parchment-dark text-xs italic text-stone-600">
+                <span class="font-bold block not-italic text-vintage-charcoal mb-1">전개 양상:</span>
+                <span id="feedback-outcome">...</span>
+              </div>
+              
+              <p class="text-xs font-semibold uppercase tracking-wider text-vintage-gold mb-1">셰익스피어의 문학적 설계</p>
+              <p id="feedback-analysis" class="text-sm text-stone-700 leading-relaxed whitespace-pre-line">
+                이 분기를 선택했을 때 나타나는 원작 대조 해설과 문학사적 가치를 담아냅니다.
+              </p>
+            </div>
+            
+            <button onclick="nextStoryScene()" class="btn-press w-full py-3 bg-vintage-green hover:bg-vintage-greenHover text-parchment-light font-serif font-bold rounded shadow transition duration-300">
+              다음 장면으로 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 4. RESULT SCREEN -->
+      <div id="screen-result" class="fade-in max-w-xl mx-auto hidden">
+        <div class="antique-card rounded-lg p-6 md:p-10 text-center relative">
+          <!-- Top Badge Ribbon -->
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-6 py-2 ribbon rounded-full text-sm font-serif font-bold tracking-widest">
+            QUEST COMPLETED
+          </div>
+
+          <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-vintage-charcoal mb-1 mt-4">
+            탐험 보고서
+          </h2>
+          <p class="text-xs text-stone-500 font-serif mb-6">
+            위대한 문학적 발자취를 남긴 <span id="result-username" class="font-bold text-vintage-charcoal">학도</span> 님께
+          </p>
+
+          <!-- Scores & Title Grid -->
+          <div class="bg-white border border-parchment-dark rounded-lg p-5 mb-8 max-w-md mx-auto shadow-inner text-left">
+            <div class="border-b border-parchment-dark pb-3 mb-3 flex justify-between items-center text-sm">
+              <span class="font-medium text-stone-600">명대사 퀴즈 성적</span>
+              <span class="font-serif-title font-bold text-vintage-burgundy"><span id="result-quiz-score">0</span> / 5 문항</span>
+            </div>
+            
+            <div class="border-b border-parchment-dark pb-3 mb-3 flex justify-between items-center text-sm">
+              <span class="font-medium text-stone-600">스토리 원작 유사성</span>
+              <span class="font-serif-title font-bold text-vintage-green"><span id="result-story-sync">100</span>%</span>
+            </div>
+
+            <!-- Award Title -->
+            <div class="mt-4 pt-1 text-center">
+              <span class="text-xs uppercase font-bold tracking-widest text-vintage-gold block mb-1">부여된 문학적 칭호</span>
+              <h3 id="result-title" class="font-serif-title text-2xl font-black text-vintage-burgundy tracking-tight mb-2">
+                셰익스피어의 수제자
+              </h3>
+              <p id="result-title-desc" class="text-xs md:text-sm text-stone-600 leading-relaxed px-2 font-serif">
+                칭호에 대한 위트 있고 고풍스러운 상세 해석이 들어갑니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- Shareable Polaroid Card -->
+          <div class="mb-8">
+            <h4 class="text-xs uppercase font-bold tracking-wider text-vintage-charcoal mb-3">
+              📝 오늘의 셰익스피어 한 줄 카드
+            </h4>
+            
+            <!-- Polaroid Style Card for Screenshotting -->
+            <div id="polaroid-card" class="bg-[#FAF8F5] border border-parchment-dark rounded p-6 shadow-md max-w-xs mx-auto text-left relative overflow-hidden transition-all duration-300 hover:rotate-1">
+              <!-- Vintage Card Boarder Accent -->
+              <div class="absolute inset-2 border border-dotted border-parchment-gold/40 pointer-events-none"></div>
+              
+              <div class="flex justify-between items-start mb-6">
+                <span class="text-xs font-serif text-stone-400">Shakespeare Quest</span>
+                <span class="text-xs text-parchment-gold">✦</span>
+              </div>
+              
+              <!-- Quote text -->
+              <p id="card-quote-ko" class="font-serif-title text-sm md:text-base font-bold text-vintage-charcoal leading-relaxed mb-4 min-h-[4rem]">
+                "세상은 하나의 거대한 무대요, 모든 인간은 배우에 불과하다."
+              </p>
+              
+              <!-- English quote -->
+              <p id="card-quote-en" class="font-serif italic text-xs text-stone-500 mb-6 min-h-[3rem]">
+                "All the world's a stage, and all the men and women merely players."
+              </p>
+              
+              <!-- Source -->
+              <div class="border-t border-parchment-dark/60 pt-3 flex justify-between items-center text-xs">
+                <span id="card-quote-source" class="font-serif font-bold text-vintage-burgundy">
+                  《뜻대로 하세요》
+                </span>
+                <span class="text-[10px] text-stone-400 font-sans tracking-tight">card #01</span>
+              </div>
+            </div>
+
+            <!-- Card Control Buttons -->
+            <div class="flex justify-center gap-2 mt-4 max-w-xs mx-auto">
+              <button onclick="copyQuoteCard()" class="btn-press flex-grow flex items-center justify-center gap-1.5 py-2 px-3 text-xs bg-parchment hover:bg-white border border-parchment-dark text-vintage-charcoal rounded font-medium shadow-sm transition duration-300">
+                <span>📋</span> 대사 텍스트 복사
+              </button>
+              <button onclick="drawNewQuote()" class="btn-press flex-grow flex items-center justify-center gap-1.5 py-2 px-3 text-xs bg-parchment hover:bg-white border border-parchment-dark text-vintage-charcoal rounded font-medium shadow-sm transition duration-300">
+                <span>🎲</span> 다른 카드 뽑기
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-sm mx-auto border-t border-parchment-dark pt-6">
+            <button onclick="restartGame()" class="btn-press flex-1 py-3 bg-vintage-burgundy hover:bg-vintage-burgundyHover text-parchment-light font-serif font-bold rounded shadow transition duration-300">
+              다시 도전하기
+            </button>
+            <button onclick="goHome()" class="btn-press flex-1 py-3 bg-parchment hover:bg-white border border-parchment-dark text-vintage-charcoal font-serif font-bold rounded shadow transition duration-300">
+              메인 화면으로
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Notification Toast (Hidden by default) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-vintage-charcoal text-parchment-light rounded-full text-xs md:text-sm font-medium shadow-lg border border-parchment-gold/30 flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <span id="toast-icon">✨</span>
+    <span id="toast-message">클립보드에 복사되었습니다!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-parchment-dark py-4 bg-parchment-light text-center text-xs text-stone-500 font-serif">
+    © 2026 Shakespeare Quest. "All the world's a stage, and all the men and women merely players."
+  </footer>
+
+  <!-- ========================================== -->
+  <!--               JAVASCRIPT CODE              -->
+  <!-- ========================================== -->
+  <script>
+    /* ========================================== */
+    /*               GAME STATE & DATA            */
+    /* ========================================== */
+    
+    // Application state
+    let state = {
+      nickname: '익명의 학도',
+      activeScreen: 'home', // 'home' | 'quiz' | 'story' | 'result'
+      
+      // Quiz State
+      quiz: {
+        currentIndex: 0,
+        score: 0,
+        wrongAttempts: 0,
+        firstTryCorrectCount: 0
+      },
+      
+      // Story State
+      story: {
+        currentSceneIndex: 0,
+        originalityScore: 0, // 0 to 100 based on matching A vs B
+        choicesMade: [] // array of 'A' or 'B'
+      }
+    };
+
+    // Quiz Questions Data (5 items)
+    const quizQuestions = [
+      {
+        quoteKo: "죽느냐 사느냐, 그것이 문제로다.",
+        quoteEn: "To be, or not to be, that is the question.",
+        choices: [
+          "《리어왕》 - 리어왕",
+          "《햄릿》 - 햄릿 왕세자",
+          "《맥베스》 - 맥베스",
+          "《오셀로》 - 오셀로"
+        ],
+        answerIndex: 1,
+        hint: "삼촌에 의해 독살당한 부왕의 유령을 만나 깊은 고뇌에 빠진 덴마크 왕세자의 고백입니다.",
+        explanation: "이 대사는 셰익스피어의 4대 비극 중 하나인 《햄릿》 3막 1장에서 햄릿 왕세자가 읊조리는 유명한 독백입니다.\n\n단순히 '생과 사의 갈림길'을 넘어 행동과 주저함, 삶이 주는 고난과 저승에 대한 두려움 사이에서 방황하는 인간 실존의 본질적 고뇌를 압축적으로 묘사하여, 세계 문학사상 가장 심오한 독백으로 꼽힙니다."
+      },
+      {
+        quoteKo: "아름다운 것은 더럽고, 더러운 것은 아름답다.",
+        quoteEn: "Fair is foul, and foul is fair.",
+        choices: [
+          "《로미오와 줄리엣》 - 로미오",
+          "《템페스트》 - 프로스페로",
+          "《맥베스》 - 세 마녀",
+          "《베니스의 상인》 - 포샤"
+        ],
+        answerIndex: 2,
+        hint: "맥베스의 야망을 격발시키며 안개와 폭풍 속에서 춤추는 초자연적인 존재들입니다.",
+        explanation: "이 대사는 스코틀랜드 비극 《맥베스》 1막 1장에서 세 마녀가 부르는 기괴한 합창의 일부입니다.\n\n이 한 문장은 작품 전체의 주제인 '가치의 혼돈과 기만적인 매혹'을 통렬히 상징합니다. 아름다운 약속 속에 파멸을 감춘 욕망의 이중성과, 윤리적 기준이 거꾸로 뒤집히는 비극적 상황을 탁월하게 암시하고 있습니다."
+      },
+      {
+        quoteKo: "아, 로미오! 당신은 왜 로미오인가요?",
+        quoteEn: "O Romeo, Romeo! wherefore art thou Romeo?",
+        choices: [
+          "《로미오와 줄리엣》 - 줄리엣",
+          "《십이야》 - 바이올라",
+          "《베로나의 두 신사》 - 실비아",
+          "《한여름 밤의 꿈》 - 헬레나"
+        ],
+        answerIndex: 0,
+        hint: "가문 간의 원수 관계에도 불구하고 테라스 밑에 서 있는 몬테규 가의 연인을 부르는 줄리엣의 외침입니다.",
+        explanation: "이 대사는 《로미오와 줄리엣》 2막 2장의 그 유명한 발코니 장면에서 줄리엣이 던지는 탄식입니다.\n\n여기서 'wherefore'는 '어디에(where)'가 아니라 '왜(why)'를 의미합니다. 줄리엣은 '당신은 왜 내가 사랑해서는 안 될 원수 가문인 로미오라는 이름을 가지고 태어났느냐'고 슬퍼하며, 이름이라는 사회적 허울을 벗겨내고 존재 그 자체를 사랑하겠다는 열정적 고백을 드러냅니다."
+      },
+      {
+        quoteKo: "아무것도 얻지 못할 것이다, 아무 말도 하지 않으면.",
+        quoteEn: "Nothing will come of nothing: speak again.",
+        choices: [
+          "《줄리어스 시저》 - 브루투스",
+          "《리어왕》 - 리어왕",
+          "《자에는 자로》 - 이사벨라",
+          "《맥베스》 - 레이디 맥베스"
+        ],
+        answerIndex: 1,
+        hint: "아부하지 않겠다는 막내딸 코델리아의 침묵을 분노로 응수하는 늙고 오만한 영국 군주의 경고입니다.",
+        explanation: "이 대사는 비극 《리어왕》 1막 1장에서 늙은 리어왕이 진심의 침묵을 지키는 셋째 딸 코델리아에게 던지는 가차 없는 한마디입니다.\n\n그리스 철학적 명제인 '무(無)에서는 아무것도 생겨나지 않는다'를 차용한 이 문장은, 아첨을 거부하고 침묵한 막내딸을 오판하여 재산을 몰수하고 비극의 구렁텅이로 빠지는 리어왕 자신의 '눈먼 어리석음(비극적 오만)'을 강하게 부각시킵니다."
+      },
+      {
+        quoteKo: "우리는 꿈과 같은 존재이며, 우리의 짧은 인생은 잠으로 둘러싸여 있다.",
+        quoteEn: "We are such stuff as dreams are made on, and our little life is rounded with a sleep.",
+        choices: [
+          "《한여름 밤의 꿈》 - 오베론",
+          "《뜻대로 하세요》 - 자크",
+          "《템페스트》 - 프로스페로",
+          "《겨울 이야기》 - 레온테스"
+        ],
+        answerIndex: 2,
+        hint: "밀라노의 폐위된 공작이자 마법사로서, 연극의 환상을 빗대 인생의 무상함을 통찰하는 인물의 대사입니다.",
+        explanation: "이 대사는 셰익스피어 만년의 걸작 로맨스 극 《템페스트》 4막 1장에서 프로스페로가 혼례를 위한 환상 연극을 거두며 던지는 연설입니다.\n\n눈앞의 화려한 볼거리들이 공기 속으로 사라지듯, 우리가 발 딛고 선 문명과 우리의 삶마저 한바탕 꿈에 불과하다는 셰익스피어 생애 최후의 깊은 예술적·철학적 통찰이자 인생의 허무와 초탈을 조화롭게 녹여낸 명문입니다."
+      }
+    ];
+
+    // Story Chapters Data (Hamlet Narrative - 3 chapters)
+    const storyScenes = [
+      {
+        title: "제 1 막: 성벽 위의 영혼 (유령의 복수 명령)",
+        desc: "차가운 밤바람이 불어오는 엘시노어 성의 파수벽. 선왕의 모습을 한 유령이 햄릿 왕세자, 당신 앞에 모습을 드러냈습니다.\n유령은 귓가에 대고 숨겨진 비밀을 흘려보냅니다.\n\"나를 죽인 자는 현 왕이자 내 동생 클라우디우스다! 그가 내 침소에 독을 흘려 넣었느니라. 나의 원한을 갚아다오, 햄릿!\"\n유령의 소름 끼치는 명령에 온몸이 얼어붙는 지금, 당신은 어떤 결단을 내리시겠습니까?",
+        choiceA: {
+          tag: "A",
+          title: "광기를 가장하여 내막 파악하기",
+          desc: "미친 척 연기를 시작하여 삼촌의 경계를 풀고 확실한 죄증을 탐색한다.",
+          outcome: "햄릿은 광인을 연기하기 시작합니다. 삼촌 클라우디우스는 그를 경계하며 감시를 지시하고, 궁정은 햄릿의 광기 원인을 두고 수근거립니다. 비록 시간은 지체되지만, 햄릿은 삼촌의 마음에 불을 지를 기회를 얻습니다.",
+          analysis: "원작과 동일한 흐름을 선택했습니다!\n셰익스피어는 햄릿에게 거친 복수자 대신 '생각하는 인텔리'의 면모를 부여했습니다. 햄릿은 즉각 피를 흘리는 대신 '미친 척' 연기하며 심리 전술을 택합니다. 이 유예는 햄릿의 복잡한 내면 독백과 문학사 최고의 철학적 갈등들을 잉태하게 됩니다."
+        },
+        choiceB: {
+          tag: "B",
+          title: "즉각적인 심판 (정면 격돌)",
+          desc: "유령의 말이 떨어지자마자 칼을 뽑아 국왕의 침소로 난입해 파멸을 부른다.",
+          outcome: "햄릿은 분노하여 칼을 뽑고 왕의 방으로 뛰어들지만, 왕실 근위대에게 사로잡힙니다. 클라우디우스는 그를 반역죄로 다스리며, '왕세자가 급성 발작을 일으켜 광기에 사로잡혔다'며 잉글랜드로 긴급 추방해 버립니다. 외롭게 몰락하는 배드 엔딩에 다가갑니다.",
+          analysis: "원작과 대치되는 대안적 행동입니다!\n만약 햄릿이 일반적인 '피의 복수극(당대 유행하던 복수비극)'의 전형이었다면 당장 돌격했을 것입니다. 그러나 셰익스피어는 이런 성급한 전개를 거부했습니다. 만약 돌격했다면 권력자의 덫에 쉽게 희생되었거나, 정당한 복수가 아닌 반역의 음모자로 묻혀 버렸을 것이기 때문입니다."
+        }
+      },
+      {
+        title: "제 2 막: 기도하는 왕 (두 번째 유예)",
+        desc: "거짓 광기 속에 기회를 엿보던 중, 연극 《쥐덫》을 통해 삼촌의 죄증을 완벽하게 간파했습니다.\n어두운 궁전 복도를 걷던 중, 혼자 무릎을 꿇고 고해성사하며 기도 중인 클라우디우스 왕을 발견합니다.\n그의 등은 무방비 상태이며, 당신의 손은 칼자루를 쥐고 있습니다. 일격에 원수를 갚을 천금 같은 기회, 햄릿은 어떻게 할까요?",
+        choiceA: {
+          tag: "A",
+          title: "칼을 거두고 복수를 유예하기",
+          desc: "참회 중인 삼촌을 지금 죽이면 그의 영혼이 천국으로 갈 터이니, 죄악을 저지를 다음 기회로 미룬다.",
+          outcome: "햄릿은 칼을 거둡니다. \"지금 복수하면 그는 천국으로 가겠지. 그것은 복수가 아니라 보상이다.\" 햄릿은 뒤돌아 서며 왕비의 방으로 향하고, 왕은 기도 후 혼잣말로 고백합니다. \"말은 솟구치나 생각은 땅에 머무는구나. 진심 없는 참회는 하늘에 닿지 못하지.\"",
+          analysis: "원작과 동일한 흐름을 선택했습니다!\n셰익스피어 비극 중 가장 강렬한 '복수의 유예'입니다. 햄릿은 사후 세계의 심판까지 고려하며 삼촌을 완벽한 지옥으로 보내려 독백합니다. 아이러니하게도 왕은 사실 진정한 회개를 하지 못하고 있었으므로, 햄릿이 칼을 꽂았더라도 천국에 가지 못했을 것입니다. 이 철학적 주저함이 파국을 늦추고 비극을 확장시킵니다."
+        },
+        choiceB: {
+          tag: "B",
+          title: "망설임 없이 등을 찌르기",
+          desc: "사후 세계의 상벌을 논할 시간이 없다. 원수의 생명을 끊고 선왕의 복수를 마친다.",
+          outcome: "서늘한 검이 기도하던 삼촌의 등을 꿰뚫습니다. 클라우디우스는 피를 흘리며 쓰러집니다. 복수는 성공했으나, 신성한 기도의 공간에서 무장하지 않은 군주를 급습해 죽인 광경은 궁정에 큰 충격을 줍니다. 햄릿은 '영혼을 잃은 복수자'로 심판을 받게 됩니다.",
+          analysis: "원작과 대치되는 대안적 행동입니다!\n일촉즉발의 순간에 복수를 끝냈다면 폴로니어스가 칼에 맞을 일도, 그로 인해 오필리아가 미쳐 물에 빠질 일도 없었을 것입니다. 많은 무고한 목숨을 구했을 테지만, 기도의 순간에 행한 잔인한 기습은 햄릿을 도덕적 우위에서 끌어내려 그를 평범한 암살자로 격하시키고 맙니다."
+        }
+      },
+      {
+        title: "제 3 막: 독 묻은 칼날 (최후의 대결)",
+        desc: "운명의 수레바퀴는 종막을 향해 구릅니다. 클라우디우스의 농간으로 독 묻은 검을 쥔 레어티스와의 검술 시합이 열렸습니다.\n이미 왕비 거트루드는 독배를 마시고 숨을 거두었고, 당신 역시 상처를 입어 독이 몸에 퍼져가고 있습니다.\n레어티스가 진실을 울부짖습니다. \"모두 왕(삼촌)이 꾸민 짓이다!\" 목숨이 꺼져가는 마지막 찰나, 당신은 어떻게 극을 마무리하시겠습니까?",
+        choiceA: {
+          tag: "A",
+          title: "왕을 처단하고 진실을 세상에 유언하기",
+          desc: "삼촌을 찔러 단죄한 뒤 독배를 부어 완벽히 응징하고, 절친 호레이쇼에게 진실을 전하도록 당부한다.",
+          outcome: "햄릿은 마지막 힘을 쥐어짜 클라우디우스 왕을 칼로 찌르고 독주를 억지로 마시게 해 복수를 완수합니다. 숨을 거두며 햄릿은 자결하려는 호레이쇼를 말립니다. \"나를 형제라 생각한다면 숨을 참고 고통스러운 세상에 살아남아, 나의 억울한 사연과 진실을 널리 알려다오.\"",
+          analysis: "원작과 동일한 흐름을 선택했습니다!\n대단원의 비극적 정화(Katharsis)입니다. 셰익스피어는 햄릿 왕가를 멸망시켰으나, 그의 고귀한 넋과 진실은 충직한 호레이쇼의 입을 빌려 살아남아 인류의 역사적 기억이 되도록 만들었습니다. 덴마크 왕국은 노르웨이의 포틴브라스에게 넘어가며 새로운 질서를 맞이합니다."
+        },
+        choiceB: {
+          tag: "B",
+          title: "대타협과 평화적 구걸",
+          desc: "검을 버리고 다 타버린 몸으로 삼촌에게 다가가 피의 악순환을 멈추고 궁정의 화해를 청한다.",
+          outcome: "햄릿은 피 묻은 칼을 던져버리고 왕에게 다가가 평화를 간청합니다. 그러나 간교한 클라우디우스는 이를 비웃으며 경비병들에게 햄릿을 끌어내라고 명령합니다. 햄릿은 진실을 밝히지도 못한 채 독에 침식되어 쓸쓸히 홀로 눈을 감습니다.",
+          analysis: "원작과 대치되는 대안적 행동입니다!\n비극의 파국은 피할 수 없는 정당한 파멸과 단죄에서 옵니다. 이미 피로 얼룩진 엘시노어 궁에서 마지막 순간의 평화 요청은 문학적 비극을 어설픈 감상주의로 타락시킵니다. 셰익스피어는 주인공의 장렬한 최후와 호레이쇼의 유언을 통해 햄릿을 한 명의 영웅이자 지성인으로 박제했습니다."
+        }
+      }
+    ];
+
+    // Quote List for Today's Card (8 options)
+    const cardQuotes = [
+      {
+        quoteKo: "죽느냐 사느냐, 그것이 문제로다.",
+        quoteEn: "To be, or not to be, that is the question.",
+        source: "《햄릿 (Hamlet)》"
+      },
+      {
+        quoteKo: "아름다운 것은 더럽고, 더러운 것은 아름답다.",
+        quoteEn: "Fair is foul, and foul is fair.",
+        source: "《맥베스 (Macbeth)》"
+      },
+      {
+        quoteKo: "아, 로미오! 당신은 왜 로미오인가요?",
+        quoteEn: "O Romeo, Romeo! wherefore art thou Romeo?",
+        source: "《로미오와 줄리엣 (Romeo and Juliet)》"
+      },
+      {
+        quoteKo: "아무것도 얻지 못할 것이다, 아무 말도 하지 않으면.",
+        quoteEn: "Nothing will come of nothing: speak again.",
+        source: "《리어왕 (King Lear)》"
+      },
+      {
+        quoteKo: "우리는 꿈과 같은 존재이며, 우리의 짧은 인생은 잠으로 둘러싸여 있다.",
+        quoteEn: "We are such stuff as dreams are made on, and our little life is rounded with a sleep.",
+        source: "《템페스트 (The Tempest)》"
+      },
+      {
+        quoteKo: "세상은 하나의 거대한 무대요, 모든 인간은 배우에 불과하다.",
+        quoteEn: "All the world's a stage, and all the men and women merely players.",
+        source: "《뜻대로 하세요 (As You Like It)》"
+      },
+      {
+        quoteKo: "겁쟁이는 죽기 전에 수없이 죽지만, 용감한 자는 오직 한 번만 죽음을 맛본다.",
+        quoteEn: "Cowards die many times before their deaths; the valiant never taste of death but once.",
+        source: "《줄리어스 시저 (Julius Caesar)》"
+      },
+      {
+        quoteKo: "왕관을 쓴 머리는 편히 쉬지 못하노라.",
+        quoteEn: "Uneasy lies the head that wears a crown.",
+        source: "《헨리 4세 2부 (Henry IV, Part 2)》"
+      }
+    ];
+
+    /* ========================================== */
+    /*               INITIALIZATION               */
+    /* ========================================== */
+    
+    document.addEventListener("DOMContentLoaded", () => {
+      // Load saved nickname if exists
+      const savedName = localStorage.getItem("shakespeare_quest_nickname");
+      if (savedName) {
+        state.nickname = savedName;
+        document.getElementById("nickname-input").value = savedName;
+        updateUserBadge(savedName);
+      }
+      
+      // Setup nickname keypress listener
+      document.getElementById("nickname-input").addEventListener("input", (e) => {
+        const val = e.target.value.trim() || '익명의 학도';
+        state.nickname = val;
+        localStorage.setItem("shakespeare_quest_nickname", val);
+        updateUserBadge(val);
+      });
+      
+      // Render initial screen
+      showScreen('home');
+    });
+
+    function updateUserBadge(name) {
+      document.getElementById("header-nickname").textContent = name;
+      document.getElementById("result-username").textContent = name;
+    }
+
+    /* ========================================== */
+    /*            SCREEN NAVIGATION               */
+    /* ========================================== */
+    
+    function showScreen(screenId) {
+      // Hide all screens
+      document.getElementById("screen-home").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-story").classList.add("hidden");
+      document.getElementById("screen-result").classList.add("hidden");
+      
+      // Show requested screen
+      document.getElementById(`screen-${screenId}`).classList.remove("hidden");
+      state.activeScreen = screenId;
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showScreen('home');
+    }
+
+    function confirmGoHome(event) {
+      event.preventDefault();
+      if (state.activeScreen === 'quiz' || state.activeScreen === 'story') {
+        if (confirm("게임을 중단하고 메인 화면으로 돌아가시겠습니까? 진행 중인 기록은 유실됩니다.")) {
+          goHome();
+        }
+      } else {
+        goHome();
+      }
+    }
+
+    /* ========================================== */
+    /*                 MODE 1: QUIZ               */
+    /* ========================================== */
+    
+    function startQuizMode() {
+      // Ensure nickname has a default if empty
+      const inputVal = document.getElementById("nickname-input").value.trim();
+      if (!inputVal) {
+        state.nickname = "익명의 학도";
+        document.getElementById("nickname-input").value = "익명의 학도";
+        updateUserBadge("익명의 학도");
+      }
+      
+      // Reset quiz state
+      state.quiz.currentIndex = 0;
+      state.quiz.score = 0;
+      state.quiz.wrongAttempts = 0;
+      state.quiz.firstTryCorrectCount = 0;
+      
+      renderQuizQuestion();
+      showScreen('quiz');
+    }
+
+    function renderQuizQuestion() {
+      const qIndex = state.quiz.currentIndex;
+      const question = quizQuestions[qIndex];
+      
+      // Progress indicators
+      document.getElementById("quiz-progress-text").textContent = `${qIndex + 1} / ${quizQuestions.length}`;
+      document.getElementById("quiz-score-text").textContent = state.quiz.score;
+      
+      const percent = ((qIndex + 1) / quizQuestions.length) * 100;
+      document.getElementById("quiz-progress-bar").style.width = `${percent}%`;
+      
+      // Quote strings
+      document.getElementById("quiz-quote-ko").textContent = question.quoteKo;
+      document.getElementById("quiz-quote-en").textContent = question.quoteEn;
+      
+      // Reset Hint Box
+      document.getElementById("quiz-hint-box").classList.add("hidden");
+      
+      // Render multiple choices
+      const choicesContainer = document.getElementById("quiz-choices");
+      choicesContainer.innerHTML = '';
+      
+      // Track attempt counts for current question
+      state.quiz.wrongAttempts = 0;
+      
+      question.choices.forEach((choice, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-press text-left p-4 rounded-lg bg-parchment hover:bg-white border border-parchment-dark hover:border-vintage-gold text-vintage-charcoal text-sm font-medium transition duration-300 shadow-sm flex items-center gap-3";
+        btn.onclick = () => selectQuizChoice(index, btn);
+        
+        // Option index symbol (A, B, C, D)
+        const indicator = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][index];
+        btn.innerHTML = `<span class="font-serif font-bold text-vintage-gold text-base">${indicator}</span> <span>${choice}</span>`;
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function selectQuizChoice(selectedIndex, btnElement) {
+      const qIndex = state.quiz.currentIndex;
+      const question = quizQuestions[qIndex];
+      
+      // Prevent clicking if correct answer is already found or modal is open
+      if (document.getElementById("quiz-modal").classList.contains("hidden") === false) return;
+      
+      if (selectedIndex === question.answerIndex) {
+        // Correct Answer clicked!
+        btnElement.classList.remove("bg-parchment", "hover:bg-white");
+        btnElement.classList.add("bg-emerald-50", "border-emerald-600", "text-emerald-900");
+        
+        // If answered correctly on first try, increment firstTryCorrectCount and score
+        if (state.quiz.wrongAttempts === 0) {
+          state.quiz.score += 20; // 20 pts per question (total 100 pts)
+          state.quiz.firstTryCorrectCount++;
+        }
+        
+        // Highlight correct animation and pop explanation modal
+        setTimeout(() => {
+          showQuizExplanationModal(question);
+        }, 300);
+      } else {
+        // Wrong Answer clicked!
+        state.quiz.wrongAttempts++;
+        
+        // Add shaking and visual error styles to the button
+        btnElement.classList.add("shake", "bg-rose-50", "border-rose-400", "text-rose-900");
+        btnElement.disabled = true; // disable this wrong button
+        
+        // Remove shake class after animation completes to allow replay if needed
+        setTimeout(() => {
+          btnElement.classList.remove("shake");
+        }, 400);
+        
+        // Show the hint box with a dynamic animation
+        const hintBox = document.getElementById("quiz-hint-box");
+        document.getElementById("quiz-hint-text").textContent = question.hint;
+        hintBox.classList.remove("hidden");
+      }
+    }
+
+    function showQuizExplanationModal(question) {
+      document.getElementById("modal-answer-title").textContent = question.choices[question.answerIndex];
+      document.getElementById("modal-explanation").textContent = question.explanation;
+      
+      const modal = document.getElementById("quiz-modal");
+      modal.classList.remove("hidden");
+    }
+
+    function nextQuizQuestion() {
+      // Hide modal
+      document.getElementById("quiz-modal").classList.add("hidden");
+      
+      state.quiz.currentIndex++;
+      if (state.quiz.currentIndex < quizQuestions.length) {
+        renderQuizQuestion();
+      } else {
+        showFinalResults('quiz');
+      }
+    }
+
+    /* ========================================== */
+    /*           MODE 2: STORY EXPLORATION        */
+    /* ========================================== */
+    
+    function startStoryMode() {
+      // Ensure nickname has a default if empty
+      const inputVal = document.getElementById("nickname-input").value.trim();
+      if (!inputVal) {
+        state.nickname = "익명의 학도";
+        document.getElementById("nickname-input").value = "익명의 학도";
+        updateUserBadge("익명의 학도");
+      }
+      
+      // Reset story state
+      state.story.currentSceneIndex = 0;
+      state.story.originalityScore = 100; // Starts at 100, drops on diverging choices
+      state.story.choicesMade = [];
+      
+      renderStoryScene();
+      showScreen('story');
+    }
+
+    function renderStoryScene() {
+      const sIndex = state.story.currentSceneIndex;
+      const scene = storyScenes[sIndex];
+      
+      // Text updates
+      document.getElementById("story-scene-title").textContent = scene.title;
+      document.getElementById("story-scene-desc").textContent = scene.desc;
+      document.getElementById("choice-a-text").textContent = scene.choiceA.desc;
+      document.getElementById("choice-b-text").textContent = scene.choiceB.desc;
+      
+      // Sync score update
+      document.getElementById("story-sync-text").textContent = state.story.originalityScore;
+      
+      // Progress line & dots
+      const linePercent = (sIndex / (storyScenes.length - 1)) * 100;
+      document.getElementById("story-progress-line").style.width = `${linePercent}%`;
+      
+      // Handle dot highlights
+      document.getElementById("story-dot-1").className = `absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border border-parchment-gold transition-colors duration-300 ${sIndex >= 1 ? 'bg-vintage-green' : 'bg-parchment-light'}`;
+      document.getElementById("story-dot-2").className = `absolute -top-1 right-0 w-3 h-3 rounded-full border border-parchment-gold transition-colors duration-300 ${sIndex >= 2 ? 'bg-vintage-green' : 'bg-parchment-light'}`;
+    }
+
+    function selectStoryChoice(choiceKey) {
+      const sIndex = state.story.currentSceneIndex;
+      const scene = storyScenes[sIndex];
+      
+      state.story.choicesMade.push(choiceKey);
+      
+      // Calculate new originality score
+      // We have 3 choices. If all A (original) => 100%. If any is B, it drops by 33% (or last choice brings to 0%)
+      const bCount = state.story.choicesMade.filter(c => c === 'B').length;
+      if (bCount === 0) {
+        state.story.originalityScore = 100;
+      } else if (bCount === 1) {
+        state.story.originalityScore = 66;
+      } else if (bCount === 2) {
+        state.story.originalityScore = 33;
+      } else {
+        state.story.originalityScore = 0;
+      }
+      
+      // Render choice feedback modal
+      const badge = document.getElementById("feedback-badge");
+      const outcomeText = document.getElementById("feedback-outcome");
+      const analysisText = document.getElementById("feedback-analysis");
+      
+      if (choiceKey === 'A') {
+        badge.textContent = "원작과 일치";
+        badge.className = "absolute -top-3 left-6 px-4 py-1.5 ribbon rounded text-xs font-bold font-serif uppercase tracking-widest";
+        outcomeText.textContent = scene.choiceA.outcome;
+        analysisText.textContent = scene.choiceA.analysis;
+      } else {
+        badge.textContent = "가상 시나리오";
+        badge.className = "absolute -top-3 left-6 px-4 py-1.5 rounded text-xs font-bold font-serif uppercase tracking-widest bg-vintage-gold text-vintage-charcoal border border-parchment-gold shadow";
+        outcomeText.textContent = scene.choiceB.outcome;
+        analysisText.textContent = scene.choiceB.analysis;
+      }
+      
+      document.getElementById("story-feedback-modal").classList.remove("hidden");
+    }
+
+    function nextStoryScene() {
+      // Hide feedback modal
+      document.getElementById("story-feedback-modal").classList.add("hidden");
+      
+      state.story.currentSceneIndex++;
+      if (state.story.currentSceneIndex < storyScenes.length) {
+        renderStoryScene();
+      } else {
+        showFinalResults('story');
+      }
+    }
+
+    /* ========================================== */
+    /*               RESULT & CARD DRAFT          */
+    /* ========================================== */
+    
+    function showFinalResults(mode) {
+      // Load and show scores
+      const finalScore = state.quiz.firstTryCorrectCount * 20; // max 100
+      const finalSync = state.story.originalityScore; // max 100
+      
+      document.getElementById("result-quiz-score").textContent = state.quiz.firstTryCorrectCount;
+      document.getElementById("result-story-sync").textContent = finalSync;
+      
+      // Calculate Title and Description based on results
+      let title = "문학 입문자";
+      let desc = "셰익스피어의 세계에 이제 막 발을 들여놓으셨습니다. 비극과 희극의 매력적인 바다를 향한 여정은 이제 시작입니다!";
+      
+      // If quiz was not played, assume 0 for evaluation, and vice-versa
+      const playedQuiz = (mode === 'quiz' || state.quiz.currentIndex > 0);
+      const playedStory = (mode === 'story' || state.story.currentSceneIndex > 0);
+      
+      const quizCorrects = state.quiz.firstTryCorrectCount;
+      
+      if (playedQuiz && playedStory) {
+        if (quizCorrects === 5 && finalSync === 100) {
+          title = "셰익스피어의 수제자";
+          desc = "당신은 희곡의 거장과 혼연일체되었습니다. 엘리자베스조 시대에 태어났다면 셰익스피어의 강력한 라이벌이 되었을 것입니다!";
+        } else if (quizCorrects >= 4 || finalSync >= 66) {
+          title = "엘리자베스조 극작가";
+          desc = "셰익스피어 문학의 뼈대를 아주 잘 이해하고 계십니다. 글로써 대중의 마음을 움직일 준비가 된 유능한 극작가입니다.";
+        } else if (quizCorrects >= 2 || finalSync >= 33) {
+          title = "시적 상상가";
+          desc = "정해진 틀에 얽매이지 않고 자유로운 문학적 상상을 즐기시는군요. 클래식을 한 걸음 더 깊게 탐색해 보시기 바랍니다.";
+        }
+      } else if (mode === 'quiz') {
+        if (quizCorrects === 5) {
+          title = "학식 높은 필사자";
+          desc = "명대사와 작품을 막힘없이 꿰뚫는 고도의 지식인입니다! 텍스트 이면에 숨은 역사와 의도를 명확히 파악하셨습니다.";
+        } else if (quizCorrects >= 3) {
+          title = "문학 비평가";
+          desc = "상당한 셰익스피어 지식을 보유하고 계시는군요. 대사의 미적, 시대적 뉘앙스를 탁월하게 읽어냅니다.";
+        } else {
+          title = "문학 입문자";
+          desc = "고전의 문법은 조금 낯설 수 있습니다. 셰익스피어 퀘스트와 함께 다시 문학의 숲을 거닐어 보세요.";
+        }
+      } else { // mode === 'story'
+        if (finalSync === 100) {
+          title = "정통 희곡 보존가";
+          desc = "셰익스피어의 원작 플롯과 문학적 의도를 온전히 이해하고 따랐습니다. 비극적 결말에서 오는 정화의 깊이를 아시는군요.";
+        } else if (finalSync >= 66) {
+          title = "입체적 연출가";
+          desc = "원작의 엄숙함 속에 가끔 대안적인 드라마틱함을 추구하는 유연성을 가졌습니다. 좋은 각색 작가 스타일입니다.";
+        } else {
+          title = "아방가르드 혁신가";
+          desc = "원작의 무거운 비극 대신 새로운 전개를 탐구하길 즐기는 해방적인 성향입니다! 전통을 무너뜨려 새로움을 만듭니다.";
+        }
+      }
+      
+      document.getElementById("result-title").textContent = title;
+      document.getElementById("result-title-desc").textContent = desc;
+      
+      // Draw Today's Quote Card
+      drawNewQuote();
+      
+      // Navigate to Result Screen
+      showScreen('result');
+    }
+
+    let lastQuoteIndex = -1;
+    function drawNewQuote() {
+      // Pick a random quote distinct from the last one to make it feel responsive
+      let index = Math.floor(Math.random() * cardQuotes.length);
+      while (index === lastQuoteIndex && cardQuotes.length > 1) {
+        index = Math.floor(Math.random() * cardQuotes.length);
+      }
+      lastQuoteIndex = index;
+      const quote = cardQuotes[index];
+      
+      // Update Polaroid DOM
+      document.getElementById("card-quote-ko").textContent = `"${quote.quoteKo}"`;
+      document.getElementById("card-quote-en").textContent = `"${quote.quoteEn}"`;
+      document.getElementById("card-quote-source").textContent = quote.source;
+      
+      // Update Card Badge Number dynamically
+      const cardNum = String(index + 1).padStart(2, '0');
+      document.querySelector("#polaroid-card .text-\\[10px\\]").textContent = `card #${cardNum}`;
+      
+      // Tiny animation trigger
+      const card = document.getElementById("polaroid-card");
+      card.style.transform = "scale(0.95) rotate(-1deg)";
+      setTimeout(() => {
+        card.style.transform = "scale(1) rotate(1deg)";
+      }, 150);
+    }
+
+    function copyQuoteCard() {
+      const ko = document.getElementById("card-quote-ko").textContent;
+      const en = document.getElementById("card-quote-en").textContent;
+      const src = document.getElementById("card-quote-source").textContent;
+      
+      const fullText = `${ko}\n${en}\n- 셰익스피어, ${src}\n[셰익스피어 퀘스트에서 오늘의 명대사를 확인해 보세요!]`;
+      
+      navigator.clipboard.writeText(fullText).then(() => {
+        showToast("📋 대사 텍스트가 클립보드에 복사되었습니다!");
+      }).catch(err => {
+        showToast("❌ 복사에 실패했습니다. 직접 복사해 주세요.");
+      });
+    }
+
+    function restartGame() {
+      // If they previously played quiz, start quiz. Else start story. Or just head to home.
+      // Better to go home to let them choose again or start directly
+      goHome();
+    }
+
+    /* ========================================== */
+    /*                 UTILS / UI                 */
+    /* ========================================== */
+    
+    function showToast(message, icon = "✨") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-icon").textContent = icon;
+      document.getElementById("toast-message").textContent = message;
+      
+      // Slide up and fade in
+      toast.classList.remove("translate-y-20", "opacity-0");
+      toast.classList.add("translate-y-0", "opacity-100");
+      
+      // Dismiss after 2.5s
+      setTimeout(() => {
+        toast.classList.remove("translate-y-0", "opacity-100");
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2500);
+    }
+  </script>
+</body>
+</html>
